@@ -15,28 +15,30 @@ export const OdooModuleSupportPage: React.FC = () => {
   return (
     <div className="flex flex-col">
       {/* Page Header */}
-      <section className="border-b border-slate-200 bg-linear-to-b from-white via-slate-50 to-slate-100/50 py-14 lg:py-16">
+      <section className="bg-[#101B2D] text-white border-b border-[#243551] py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-indigo-700">
-              <span>Odoo Apps Store</span>
-              <span aria-hidden="true" className="text-slate-400">·</span>
-              <span className="text-slate-600">Module Support &amp; Enhancements</span>
+          <div className="max-w-3xl space-y-4">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#38B6A5]">
+              <span>Karnexus Products</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span className="text-slate-300">Odoo Apps Store &amp; Connector Support</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl text-balance">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
               Odoo Module Support
             </h1>
 
-            <p className="text-base text-slate-600 leading-relaxed sm:text-lg">
-              Need help installing, troubleshooting, upgrading, or extending a Karnexus Odoo module? Submit your module details and query below for direct assistance from the engineer who built it.
+            <p className="text-base text-slate-300 leading-relaxed sm:text-lg">
+              Need help installing, troubleshooting, upgrading, or extending a Karnexus Odoo module
+              or connector? Submit your module details and query below for direct assistance from
+              the engineering team.
             </p>
           </div>
         </div>
       </section>
 
       {/* Main Content Grid */}
-      <section className="py-14 lg:py-16 bg-slate-50">
+      <section className="py-14 lg:py-16 bg-[#F4F7FA]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
             {/* Left Column: Support Form */}

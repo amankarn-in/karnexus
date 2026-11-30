@@ -763,9 +763,9 @@ export const OdooModuleSupportForm: React.FC = () => {
 
           {/* Privacy Note */}
           <div className="flex items-start gap-2 text-xs text-slate-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+            <ShieldCheck className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
             <span>
-              Your query goes directly to the module engineer at Karnexus Software. Never share live database passwords or API keys in support messages.
+              Your query goes directly to the Karnexus engineering team. Never share live database passwords or API secret keys in support messages.
             </span>
           </div>
 
@@ -774,7 +774,7 @@ export const OdooModuleSupportForm: React.FC = () => {
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#176B87] px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#12546B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B87] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'submitting' ? (
                 <>

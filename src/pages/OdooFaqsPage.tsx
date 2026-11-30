@@ -297,7 +297,7 @@ export const OdooFaqsPage: React.FC = () => {
               Have a question specific to your software setup?
             </h2>
             <p className="text-xs text-slate-600 leading-relaxed max-w-xl mx-auto">
-              Send your current operational pain point or technical requirement directly to your lead freelance engineer for an honest evaluation.
+              Send your current operational pain point or technical requirement directly to the Karnexus engineering team for an honest architectural evaluation.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-4">
               <Link

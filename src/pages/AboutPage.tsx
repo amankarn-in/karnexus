@@ -1,200 +1,317 @@
 import React from 'react';
 import { Link } from '../context/RouterContext';
-import { siteConfig } from '../config/site';
+import { deliveryProcess, whyWorkWithUs } from '../config/site';
 import {
-  User,
-  ShieldCheck,
-  Code2,
-  Layers,
   ArrowRight,
-  Terminal,
-  Database,
-  Server,
-  Mail,
-  MapPin,
+  Layers,
+  Package,
+  ShieldCheck,
+  Building2,
+  Cpu,
+  Globe2,
   CheckCircle2,
-  Sparkles,
 } from 'lucide-react';
+
+const STAKEHOLDERS = [
+  {
+    role: 'Founders, CEOs & Managing Directors',
+    concerns: 'Operational visibility, business scalability, risk reduction, and long-term ROI.',
+    delivery:
+      'Business-led system architecture aligned to real workflows without unnecessary license bloat or vendor lock-in.',
+  },
+  {
+    role: 'CTOs, CIOs & IT Leaders',
+    concerns: 'Code quality, integration reliability, security boundaries, and maintainability.',
+    delivery:
+      'Modular ERP addons, type-safe Python services, documented APIs, and clean Git-managed deployments.',
+  },
+  {
+    role: 'Operations & Finance Leaders',
+    concerns: 'Workflow accuracy, inventory control, financial reconciliation, and executive reporting.',
+    delivery:
+      'End-to-end process automation connecting sales, fulfillment, and accounting with auditable data flows.',
+  },
+  {
+    role: 'Odoo Ecosystem Buyers & Partners',
+    concerns: 'Connector compatibility, clean configuration, clear documentation, and dependable support.',
+    delivery:
+      'Commercial integration products engineered with structured logs, version discipline, and direct module support.',
+  },
+];
+
+const ENGINEERING_PRINCIPLES = [
+  {
+    code: 'PRN-01',
+    title: 'Clarity Over Complexity',
+    description:
+      'Every module, database table, and API boundary should be straightforward to understand, audit, and maintain years after initial deployment.',
+  },
+  {
+    code: 'PRN-02',
+    title: 'Upgrade-Safe ERP Architecture',
+    description:
+      'We build Odoo extensions using clean model and view inheritance — never core file hacks — so future version upgrades remain predictable.',
+  },
+  {
+    code: 'PRN-03',
+    title: 'Observable Integrations',
+    description:
+      'Integrations fail gracefully only when designed for it: idempotent syncs, retry queues, explicit mapping tables, and clear error visibility.',
+  },
+  {
+    code: 'PRN-04',
+    title: 'Honest Technical Communication',
+    description:
+      'No hype, no exaggerated guarantees, and no hidden lock-in. We communicate realistic timelines, trade-offs, and transparent product release status.',
+  },
+];
 
 export const AboutPage: React.FC = () => {
   return (
     <div className="flex flex-col">
-      {/* Page Header */}
-      <section className="border-b border-slate-200 bg-linear-to-b from-white via-slate-50 to-slate-100/50 py-16 lg:py-20">
+      {/* Dark Architectural Hero */}
+      <section className="bg-[#101B2D] text-white border-b border-[#243551] py-16 lg:py-22">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-900">
-              <User className="h-3.5 w-3.5" />
-              <span>Independent Freelance Engineering</span>
+          <div className="max-w-3xl space-y-5">
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
+              About Karnexus
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-              About Karnexus Software
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.1] text-balance">
+              Engineering Business Systems. Building Connected Enterprises.
             </h1>
 
-            <p className="text-lg text-slate-600 leading-relaxed">
-              An independent engineering practice delivering end-to-end custom ERP systems, Odoo consulting, and resilient full-stack Python backend architectures.
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              Karnexus is a global software engineering company focused on enterprise ERP systems,
+              Odoo development, custom software engineering, system integration, and commercial
+              integration products.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Main Content */}
-      <section className="py-16 bg-white border-b border-slate-200">
+      {/* Two Divisions Overview */}
+      <section className="bg-white border-b border-slate-200 py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-            {/* Left Column: Founder Story & Practical Experience */}
-            <div className="lg:col-span-7 space-y-8">
-              <div className="space-y-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                  Engineering Leadership
+          <div className="max-w-3xl space-y-3 mb-12">
+            <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#176B87]">
+              Company Structure
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#101B2D]">
+              One Master Brand. Two Complementary Divisions.
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              By combining enterprise systems engineering with commercial product development,
+              lessons from real operational deployments continuously inform the reliability of our
+              products — and product discipline strengthens our custom client engineering.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-[#F4F7FA] p-8 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs uppercase tracking-wider text-[#176B87]">
+                  Division 01
                 </span>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                  Built on Practical Systems Experience
-                </h2>
-                <div className="space-y-4 text-sm text-slate-600 leading-relaxed">
-                  <p>
-                    <strong>Karnexus Software</strong> operates as an independent freelance engineering practice established to provide businesses with a direct, technically sound alternative to traditional software agencies.
-                  </p>
-                  <p>
-                    Enterprise ERP implementations and backend microservices require deep architectural understanding. In many consulting agencies, projects are scoped by sales teams and passed through multiple layers of non-technical project managers before reaching the engineers. This communication gap regularly results in misaligned data models, bloated customizations, and painful delays.
-                  </p>
-                  <p>
-                    At Karnexus Software, you work directly with the freelance engineer responsible for your system. We focus on pragmatic technical execution: building reliable Odoo workflows, robust Python microservices, resilient API connectors, and clean Docker deployments that your team can confidently own.
-                  </p>
-                </div>
+                <Layers className="h-5 w-5 text-[#176B87]" />
               </div>
-
-              {/* Technical Proficiencies */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-4">
-                <h3 className="text-base font-bold text-slate-950">
-                  Practical Technical Stack
-                </h3>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-indigo-600 shrink-0" />
-                    <span><strong>Custom ERP:</strong> End-to-end domain modeling, portals, zero seat fees</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-purple-600 shrink-0" />
-                    <span><strong>Odoo ERP:</strong> Versions 15–18, OWL, QWeb, XML-RPC</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Code2 className="h-4 w-4 text-teal-600 shrink-0" />
-                    <span><strong>Python:</strong> FastAPI, Django, Celery, Pydantic</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Database className="h-4 w-4 text-blue-600 shrink-0" />
-                    <span><strong>Databases:</strong> PostgreSQL, SQL query optimization</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Server className="h-4 w-4 text-indigo-600 shrink-0" />
-                    <span><strong>DevOps:</strong> Docker, Docker Compose, Linux, NGINX</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Terminal className="h-4 w-4 text-slate-700 shrink-0" />
-                    <span><strong>APIs:</strong> REST, Webhooks, HMAC signatures, JSON-RPC</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span><strong>Frontend:</strong> JavaScript, TypeScript, Tailwind</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Working Principles */}
-              <div className="space-y-4">
-                <h3 className="text-xl font-bold text-slate-950">
-                  How We Operate
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-sm font-semibold text-slate-900">Direct technical communication:</strong>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        No junior intermediaries. All technical discussions and scoping occur directly with your dedicated freelance engineer.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-sm font-semibold text-slate-900">Maintainable code without core hacks:</strong>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        We respect framework conventions so your Odoo installation and Python backends remain clean, secure, and upgradeable.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-sm font-semibold text-slate-900">Structured handover & 100% code ownership:</strong>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        You retain full intellectual property rights, repository access, and clear documentation. No proprietary lock-in.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <h3 className="font-display text-2xl font-bold text-[#101B2D]">
+                Karnexus Engineering
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Designs, builds, integrates, and modernizes enterprise ERP platforms, Odoo
+                environments, Python/FastAPI/Django backends, and bespoke operational software for
+                organizations worldwide.
+              </p>
+              <ul className="space-y-2 pt-2 text-xs text-slate-700">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#176B87] shrink-0" />
+                  <span>Enterprise ERP Engineering &amp; Domain Architecture</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#176B87] shrink-0" />
+                  <span>Odoo Implementation, Customization &amp; Version Migration</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#176B87] shrink-0" />
+                  <span>Custom Software, APIs &amp; System Modernization</span>
+                </li>
+              </ul>
             </div>
 
-            {/* Right Column: Founder Profile Card & Transparency Notice */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8 space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-indigo-400 font-bold text-xl shadow-xs">
-                    KS
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-950">Karnexus Software</h3>
-                    <p className="text-xs font-medium text-slate-500">Independent Freelance Practice</p>
-                    <div className="flex items-center gap-1.5 mt-1 text-xs text-slate-600">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                      <span>{siteConfig.contact.location} (Worldwide Remote)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-slate-200 pt-4 text-xs text-slate-600 leading-relaxed">
-                  {siteConfig.founder.bio}
-                </div>
-
-                <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
-                  <div className="font-semibold text-slate-900">Direct Contact:</div>
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <Mail className="h-4 w-4 text-indigo-600" />
-                    <a
-                      href={`mailto:${siteConfig.contact.email}`}
-                      className="underline underline-offset-2 hover:text-indigo-600"
-                    >
-                      {siteConfig.contact.email}
-                    </a>
-                  </div>
-                </div>
-
-                <Link
-                  href="/contact"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow hover:bg-slate-800 transition"
-                >
-                  <span>Discuss a Project</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+            <div className="rounded-xl border border-[#243551] bg-[#101B2D] text-white p-8 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs uppercase tracking-wider text-[#38B6A5]">
+                  Division 02
+                </span>
+                <Package className="h-5 w-5 text-[#38B6A5]" />
               </div>
+              <h3 className="font-display text-2xl font-bold text-white">Karnexus Products</h3>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Develops commercial integration connectors and ERP modules that link Odoo with
+                external CRM platforms, payment gateways, logistics networks, and business
+                communication tools.
+              </p>
+              <ul className="space-y-2 pt-2 text-xs text-slate-300">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
+                  <span>Initial CRM Suite: LeadSquared, Kylas, and Freshsales for Odoo</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
+                  <span>Planned Roadmap: Payment, Logistics &amp; Communication Connectors</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
+                  <span>Dedicated Module Documentation &amp; Technical Support Portal</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
-              {/* Confidentiality & Engineering Standards */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 text-xs text-slate-600 space-y-2">
-                <div className="flex items-center gap-2 font-bold text-slate-900">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  <span>Confidentiality & Engineering Standards</span>
+      {/* Our Approach (#approach) */}
+      <section id="approach" className="scroll-mt-20 bg-[#F4F7FA] border-b border-slate-200 py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-3 mb-12">
+            <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#176B87]">
+              Our Approach
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#101B2D]">
+              From Operational Discovery to Controlled Production Delivery
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {deliveryProcess.map((step) => (
+              <div
+                key={step.number}
+                className="rounded-xl border border-slate-200 bg-white p-6 space-y-3"
+              >
+                <div className="font-mono text-xs font-bold text-[#176B87]">{step.number}</div>
+                <h3 className="font-display text-lg font-bold text-[#101B2D]">{step.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{step.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Engineering Principles (#principles) */}
+      <section id="principles" className="scroll-mt-20 bg-white border-b border-slate-200 py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-3 mb-12">
+            <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#176B87]">
+              Engineering Principles
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#101B2D]">
+              How We Design and Build Software
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {ENGINEERING_PRINCIPLES.map((item) => (
+              <div
+                key={item.code}
+                className="rounded-xl border border-slate-200 bg-[#F4F7FA]/60 p-6 space-y-2.5"
+              >
+                <div className="font-mono text-xs text-[#176B87] font-semibold">{item.code}</div>
+                <h3 className="font-display text-lg font-bold text-[#101B2D]">{item.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Core Pillars summary */}
+          <div className="mt-10 rounded-xl border border-slate-200 bg-white p-7">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#176B87] mb-5">
+              <ShieldCheck className="h-4 w-4" />
+              <span>What Clients Expect From Karnexus</span>
+            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {whyWorkWithUs.map((item) => (
+                <div key={item.title} className="space-y-1.5">
+                  <h4 className="font-display text-sm font-bold text-[#101B2D]">{item.title}</h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
                 </div>
-                <p className="leading-relaxed text-slate-500">
-                  All engagements operate under strict non-disclosure terms. Your business data, proprietary workflows, and custom codebases are treated with enterprise confidentiality, with 100% of all intellectual property belonging exclusively to your company.
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Who We Partner With */}
+      <section className="bg-[#F4F7FA] border-b border-slate-200 py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-3 mb-12">
+            <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#176B87]">
+              Stakeholder Alignment
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#101B2D]">
+              Built for Technical and Executive Stakeholders
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {STAKEHOLDERS.map((item) => (
+              <div
+                key={item.role}
+                className="rounded-xl border border-slate-200 bg-white p-6 space-y-3"
+              >
+                <div className="flex items-center gap-2.5 text-[#101B2D]">
+                  <Building2 className="h-4 w-4 text-[#176B87] shrink-0" />
+                  <h3 className="font-display text-base font-bold">{item.role}</h3>
+                </div>
+                <p className="text-xs text-slate-500">
+                  <strong className="text-slate-700">Priorities:</strong> {item.concerns}
                 </p>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.delivery}</p>
               </div>
+            ))}
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 text-xs text-slate-600">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 flex items-center gap-3">
+              <Globe2 className="h-5 w-5 text-[#176B87] shrink-0" />
+              <span>Global remote delivery across India, Middle East, Europe, UK, and North America</span>
             </div>
+            <div className="rounded-lg border border-slate-200 bg-white p-4 flex items-center gap-3">
+              <Cpu className="h-5 w-5 text-[#176B87] shrink-0" />
+              <span>Full-stack ERP &amp; Python backend engineering without agency handoffs</span>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white p-4 flex items-center gap-3">
+              <ShieldCheck className="h-5 w-5 text-[#176B87] shrink-0" />
+              <span>Explicit code ownership, documentation, and NDA readiness</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="bg-[#101B2D] text-white py-16">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white text-balance">
+            Ready to discuss your ERP or software engineering roadmap?
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
+            Share your operational goals or integration requirements with the Karnexus engineering
+            team.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#176B87] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1D7F9F] transition whitespace-nowrap"
+            >
+              <span>Discuss a Project</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-[#16243B] px-6 py-3 text-sm font-semibold text-white hover:border-slate-400 transition whitespace-nowrap"
+            >
+              <span>Explore Our Products</span>
+            </Link>
           </div>
         </div>
       </section>

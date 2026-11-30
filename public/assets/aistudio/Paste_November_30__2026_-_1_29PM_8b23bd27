@@ -1,0 +1,1235 @@
+# **Karnexus — Complete Website Redesign & Brand Strategy**
+
+BRAND STRATEGY · WEBSITE ARCHITECTURE · CONTENT · DESIGN SYSTEM · SEO · PRODUCT MARKETING
+
+The recommended direction is to position **Karnexus as a global ERP and software engineering company with its own portfolio of technology products and integrations.**
+
+The website should communicate two complementary capabilities:
+
+1. **Enterprise engineering services:** Custom ERP, Odoo implementation, system modernization, integrations, and backend engineering.
+2. **Technology products:** Ready-to-deploy Odoo connectors, integration modules, and reusable business software.
+
+This creates a brand that can win large enterprise projects while building scalable recurring revenue through software products.
+
+# **1. Brand strategy**
+
+## **1.1 Brand positioning**
+
+# **KARNEXUS**
+
+# Engineering Business Systems. Building Connected Enterprises.
+
+ERP Engineering · Software Development · Integration Products
+
+Karnexus helps enterprises design, build, integrate, and modernize the software systems that run their businesses.
+
+### **Brand promise**
+
+**Technology engineered around the way your business works.**
+
+Karnexus should not present itself as just another Odoo implementation provider, freelance developer, or generic software agency.
+
+It should represent an engineering partner capable of understanding complex business operations and translating them into dependable software systems.
+
+### **Brand pillars**
+
+| Pillar                 | Meaning                          | What it communicates            |
+| ---------------------- | -------------------------------- | ------------------------------- |
+| Enterprise engineering | Build robust business systems    | Technical depth and reliability |
+| Business understanding | Solve operational problems       | Business-first thinking         |
+| Connected technology   | Make systems work together       | Integration expertise           |
+| Product innovation     | Build reusable software          | Long-term product vision        |
+| Engineering ownership  | Maintainable, documented systems | Accountability and control      |
+
+## **1.2 Brand architecture**
+
+Use one master brand with two commercial divisions.
+
+# **KARNEXUS**
+
+Master technology brand
+
+**Karnexus Engineering**
+
+Enterprise services
+
+- ERP engineering
+- Odoo solutions
+- Custom software
+- API integrations
+- System modernization
+
+**Karnexus Products**
+
+Commercial software
+
+- Odoo connectors
+- CRM integrations
+- Payment integrations
+- Logistics integrations
+- Business automation
+
+This separation matters: enterprise buyers need confidence in delivery capabilities, while software buyers need clear product information, compatibility, pricing, documentation, and support.
+
+## **1.3 Target audience**
+
+Design for enterprise decision-makers, technical buyers, and business operations leaders.
+
+| Audience                  | Their priorities                         | Karnexus message                                  |
+| ------------------------- | ---------------------------------------- | ------------------------------------------------- |
+| CIO / CTO                 | Architecture, scalability, security      | Engineering systems built for long-term operation |
+| CEO / COO                 | Efficiency, control, growth              | Technology aligned with business operations       |
+| ERP Director              | Implementation, migration, customization | ERP systems designed around real workflows        |
+| IT Manager                | Integrations, maintenance, reliability   | Connected, documented, maintainable systems       |
+| Procurement               | Delivery, ownership, commercial clarity  | Transparent scope and accountable delivery        |
+| Odoo Partner / Consultant | Extensibility, connectors, support       | Integration products that extend Odoo             |
+
+## **1.4 Brand voice**
+
+The brand should sound:
+
+- Confident, not exaggerated.
+- Technically credible, not unnecessarily complex.
+- Enterprise-oriented, not corporate jargon-heavy.
+- Business-focused, not feature-obsessed.
+- Direct and transparent about capabilities.
+
+Avoid claims such as “the world's leading ERP company,” “zero downtime guaranteed,” or “unlimited scalability” unless they can be substantiated.
+
+# **2. Website navigation and sitemap**
+
+The current website should evolve from a service-oriented homepage into a structured corporate and product website.
+
+## **2.1 Main navigation**
+
+Recommended desktop navigation:
+
+## **KARNEXUS**
+
+CompanyServicesProductsIndustriesResources
+
+Contact Us ↗
+
+Conceptual desktop navigation — final labels and dropdowns should be implemented responsively.
+
+| Navigation | Dropdown items                                                                       |
+| ---------- | ------------------------------------------------------------------------------------ |
+| Company    | About Karnexus, Our Approach, Engineering Principles                                 |
+| Services   | ERP Engineering, Odoo Development, Custom Software, API & Integration, Modernization |
+| Products   | All Products, CRM Connectors, Payment Connectors, Logistics Connectors               |
+| Industries | Manufacturing, Distribution, Retail & E-commerce, Professional Services              |
+| Resources  | Insights, Technical Articles, Documentation, FAQs                                    |
+| Contact    | Discuss a Project, Product Support                                                   |
+
+**Primary CTA:** Discuss an Enterprise Project
+
+**Secondary CTA:** Explore Products
+
+## **2.2 Complete sitemap**
+
+```
+
+/
+├── /about/
+│   ├── /about/company/
+│   ├── /about/approach/
+│   └── /about/engineering-principles/
+│
+├── /services/
+│   ├── /services/erp-engineering/
+│   ├── /services/odoo-development/
+│   ├── /services/odoo-implementation/
+│   ├── /services/odoo-migration/
+│   ├── /services/custom-software-development/
+│   ├── /services/api-integration/
+│   ├── /services/python-backend-development/
+│   └── /services/system-modernization/
+│
+├── /products/
+│   ├── /products/crm-connectors/
+│   │   ├── /products/leadsquared-odoo-connector/
+│   │   ├── /products/kylas-odoo-connector/
+│   │   └── /products/freshsales-odoo-connector/
+│   ├── /products/payment-connectors/
+│   │   ├── /products/razorpay-odoo-connector/
+│   │   ├── /products/cashfree-odoo-connector/
+│   │   └── /products/payu-odoo-connector/
+│   ├── /products/logistics-connectors/
+│   │   ├── /products/shiprocket-odoo-connector/
+│   │   └── /products/delhivery-odoo-connector/
+│   └── /products/whatsapp-odoo-integration/
+│
+├── /industries/
+│   ├── /industries/manufacturing/
+│   ├── /industries/distribution/
+│   ├── /industries/retail-ecommerce/
+│   └── /industries/professional-services/
+│
+├── /resources/
+│   ├── /resources/insights/
+│   ├── /resources/guides/
+│   ├── /resources/technical-articles/
+│   └── /resources/faqs/
+│
+├── /case-studies/
+├── /contact/
+├── /support/
+├── /privacy-policy/
+├── /terms-and-conditions/
+└── /product-terms/
+
+```
+
+Build pages as products and services actually become available. Do not publish empty category pages or product pages that imply a connector is already released when it is still in development.
+
+# **3. Complete homepage copy**
+
+The following is the recommended homepage content, written to be suitable for implementation.
+
+# Karnexus — Homepage
+
+## Navigation
+
+**KARNEXUS**
+
+Company · Services · Products · Industries · Resources
+
+**CTA:** Discuss a Project
+
+---
+
+## Hero section
+
+### Engineering Business Systems. Building Connected Enterprises.
+
+We design, develop, integrate, and modernize enterprise software that helps businesses operate with greater efficiency, control, and confidence.
+
+From custom ERP platforms and Odoo engineering to complex system integrations and business software products, Karnexus turns operational challenges into dependable technology.
+
+**Primary CTA:** Discuss an Enterprise Project
+
+**Secondary CTA:** Explore Our Products
+
+*ERP Engineering · Custom Software · System Integration · Technology Products*
+
+---
+
+## Introduction
+
+### Technology should work around your business — not the other way around.
+
+Every business has its own processes, operational requirements, and ambitions. Off-the-shelf software can provide a starting point, but complex operations often demand a more thoughtful engineering approach.
+
+Karnexus combines enterprise software engineering, ERP expertise, and integration capabilities to create technology that fits the way businesses actually work.
+
+We help organizations build new systems, improve existing platforms, connect disconnected applications, and develop software products that solve practical business problems.
+
+---
+
+## What We Do
+
+### Engineering the systems behind modern businesses.
+
+#### Enterprise ERP Engineering
+
+Design and develop ERP solutions that connect business processes, teams, and operational data.
+
+From ERP implementation and customization to workflow automation and system modernization, we engineer business platforms around your operational requirements.
+
+**Link:** Explore ERP Engineering
+
+#### Odoo Development & Consulting
+
+Extend the capabilities of Odoo with custom modules, business workflows, integrations, reporting, and technical consulting.
+
+We help businesses implement, customize, migrate, and maintain Odoo environments with a focus on long-term maintainability.
+
+**Link:** Explore Odoo Services
+
+#### Custom Software Development
+
+Build backend platforms, business applications, APIs, and automation systems tailored to your requirements.
+
+Our engineering capabilities include Python, FastAPI, Django, PostgreSQL, REST APIs, background workers, and Docker-based deployments.
+
+**Link:** Explore Software Development
+
+#### API & System Integration
+
+Connect the software your business already depends on.
+
+We build integrations between ERP, CRM, payment, logistics, e-commerce, and third-party platforms to reduce manual work and improve data consistency.
+
+**Link:** Explore Integration Services
+
+---
+
+## Our Products
+
+### Purpose-built integrations. Designed for business systems.
+
+Karnexus develops practical software products that extend enterprise platforms and connect the applications businesses use every day.
+
+Our product portfolio focuses on dependable integrations, reusable functionality, and clear implementation workflows.
+
+#### CRM Integrations
+
+Connect external CRM platforms with Odoo to synchronize leads, contacts, opportunities, and business activities.
+
+**Explore CRM Connectors**
+
+#### Payment Integrations
+
+Connect payment providers with business workflows for payment processing, transaction reconciliation, and order management.
+
+**Explore Payment Connectors**
+
+#### Logistics Integrations
+
+Bring shipping, fulfillment, tracking, and delivery information into your ERP workflows.
+
+**Explore Logistics Connectors**
+
+#### Business Communication Integrations
+
+Connect business communication channels with operational workflows, customer records, and service processes.
+
+**Explore Communication Integrations**
+
+**CTA:** Explore All Products
+
+---
+
+## Why Karnexus
+
+### Engineering-first thinking. Business-focused execution.
+
+**Business-led engineering**
+
+We begin by understanding the business process, operational constraints, and desired outcomes before defining the technology.
+
+**Architecture built for maintainability**
+
+We prioritize clear architecture, modular development, documented interfaces, and maintainable code.
+
+**Connected systems**
+
+We design integrations with attention to data mapping, synchronization, failure handling, and operational visibility.
+
+**Ownership and transparency**
+
+We aim to provide clear technical documentation, deployment knowledge, and transparent project communication. Intellectual property and source-code ownership are agreed explicitly in each engagement.
+
+**A product mindset**
+
+We build reusable capabilities and software products that address recurring business problems, rather than treating every challenge as an isolated implementation.
+
+---
+
+## Industries
+
+### Technology shaped around real-world operations.
+
+**Manufacturing**
+
+Production workflows, inventory, procurement, quality processes, and operational reporting.
+
+**Distribution & Wholesale**
+
+Order management, inventory visibility, warehouse operations, and financial workflows.
+
+**Retail & E-commerce**
+
+Connected commerce, ERP operations, payment processing, and fulfillment workflows.
+
+**Professional Services**
+
+Project operations, approvals, resource management, billing, and business automation.
+
+**CTA:** Explore Industry Solutions
+
+---
+
+## How We Work
+
+### A structured approach from problem to production.
+
+**01 — Discover**
+
+Understand business requirements, existing systems, workflows, and constraints.
+
+**02 — Architect**
+
+Define the solution architecture, integrations, data structures, and implementation roadmap.
+
+**03 — Engineer**
+
+Build the ERP customizations, software components, and integrations.
+
+**04 — Validate**
+
+Test business scenarios, data consistency, performance, security, and failure handling.
+
+**05 — Deploy**
+
+Prepare environments, deployment procedures, monitoring, and production rollout.
+
+**06 — Support & Evolve**
+
+Provide documentation, knowledge transfer, ongoing improvements, and agreed support services.
+
+---
+
+## Engagement Models
+
+### The right engineering model for your requirements.
+
+**Enterprise Projects**
+
+End-to-end delivery for ERP implementations, custom software, and complex system integration initiatives.
+
+**Engineering Partnerships**
+
+Ongoing technical collaboration for organizations that need continuous software development and system improvements.
+
+**Product Implementations**
+
+Deployment, configuration, and support for Karnexus integration products.
+
+**Technical Consulting**
+
+Architecture reviews, technical assessments, migration planning, and solution design.
+
+---
+
+## Final CTA
+
+### Let's engineer a better way to run your business.
+
+Whether you're modernizing an ERP platform, connecting business-critical systems, developing custom software, or evaluating an integration product, let's discuss what your organization needs.
+
+**Primary CTA:** Discuss Your Project
+
+**Secondary CTA:** Contact Karnexus
+
+---
+
+## Footer
+
+**KARNEXUS**
+
+Engineering Business Systems. Building Connected Enterprises.
+
+ERP Engineering · Custom Software · System Integration · Technology Products
+
+**Company**
+
+- About Karnexus
+- Our Approach
+- Industries
+- Contact
+
+**Services**
+
+- ERP Engineering
+- Odoo Development
+- Custom Software Development
+- API & System Integration
+- System Modernization
+
+**Products**
+
+- CRM Connectors
+- Payment Connectors
+- Logistics Connectors
+- Communication Integrations
+
+**Resources**
+
+- Insights
+- Technical Articles
+- Documentation
+- Support
+
+**Contact**\
+[contact@karnexus.com](mailto:contact@karnexus.com)
+
+© Karnexus. All rights reserved.
+
+Privacy Policy · Terms & Conditions
+
+# **4. Visual design system**
+
+## **4.1 Recommended visual direction**
+
+The brand should combine two visual languages:
+
+- **Enterprise technology:** restrained layouts, strong typography, clean grids, professional photography, clear information hierarchy.
+- **Modern software products:** dark technical backgrounds, integration diagrams, product screenshots, subtle gradients, and modular UI cards.
+
+Avoid making the entire site look like a SaaS landing page. Karnexus needs to communicate engineering capability and enterprise delivery, not just a collection of software features.
+
+## **4.2 Color palette**
+
+## **Karnexus color system**
+
+**Midnight Navy**
+
+\#101B2D · Primary brand
+
+**Technical Teal**
+
+\#176B87 · Accent
+
+**Signal Mint**
+
+\#38B6A5 · Highlights
+
+**Cloud White**
+
+\#F4F7FA · Background
+
+**Pure White**
+
+\#FFFFFF · Surface
+
+**Slate**
+
+\#64748B · Secondary text
+
+Use navy for the hero, footer, and important technical sections. Use white and cloud white for service and product information. Teal and mint should be reserved for CTAs, diagram elements, and small visual highlights.
+
+## **4.3 Typography**
+
+| Usage            | Suggested font | Weight  |
+| ---------------- | -------------- | ------- |
+| Headings         | Manrope        | 600–700 |
+| Body             | Inter          | 400–500 |
+| Technical labels | IBM Plex Mono  | 400–500 |
+
+Suggested scale:
+
+- H1: 56–64 px desktop; 38–44 px mobile.
+- H2: 36–44 px desktop; 28–32 px mobile.
+- H3: 22–26 px.
+- Body: 16–18 px.
+- Small labels: 12–14 px.
+
+## **4.4 UI components**
+
+**Primary button**
+
+**Discuss a Project ↗**
+
+**Explore Products ↗**
+
+**Service card**
+
+**Enterprise ERP Engineering**
+
+Design and develop business systems that connect operational workflows, teams, and data.
+
+Explore Service ↗
+
+**Product card**
+
+**LeadSquared ↔ Odoo**
+
+Product concept
+
+Synchronize CRM data and business workflows between LeadSquared and Odoo.
+
+Compatibility · Features · Documentation · Pricing
+
+## **4.5 Layout principles**
+
+- Maximum content width: 1200–1280 px.
+- Desktop grid: 12 columns.
+- Section spacing: 88–120 px desktop; 56–72 px mobile.
+- Card radius: 12–18 px.
+- Button height: 48–54 px.
+- Use generous white space.
+- Use real product screenshots instead of generic illustrations wherever possible.
+- Keep animations subtle and respect reduced-motion preferences.
+
+## **4.6 Image and graphic direction**
+
+[IEEE Ethically Aligned Design: 8 Principles and the 7000-Series - VerityAI](https://images.openai.com/static-rsc-4/OWT8mw7I7DokO6d50A-Wh880fMgWUD-E-tEFl6UVoVDZGUCNDEpgOGi_UkhR82tcAA-OSMA95vL9vAF4GlcvUhe-rDyNfQZV8FE8525qxLG3ICTsTF7Rp6Ck8PSoIH7OUwucPuFgJzEIRUY95BcKSb7aVDCJuh4T4eeOi7a0M6c?purpose=inline)
+
+Technical hero imagery
+
+[Klarivo - ERP Dashboard by Odama on Dribbble](https://images.openai.com/static-rsc-4/GT1XbmSujgGeEEIzoJ8fop_g5p9pQgMqFfxTkJ7wCJXjzSSls8X4tVjwjQlMBUHGMQnSdX5dnGUDOb0PD3nkdMI_kyG3z0fdMVBZ_2QBg3kr-1tYpyLoou24--4GbKw5L3aUnww516DL4TLHPbOZ--TXTwvPijU-eTgfPgH16zk?purpose=inline)
+
+Realistic product UI
+
+[Enhancing Operational Efficiency in Mid-Sized B2B Companies Through Custom Software Solutions](https://images.openai.com/static-rsc-4/3oTKOGw1Y_57iKbVGDBP82zaD_LxbjCa-y26eyrK4CS4VZSdTOnUb7hqon_fF4hY26RrGYpldDGJxbrsGKiyBXv5R0v7y_xUZ52jai0GbduRtX95fxp7IVpXXMUAOmauSIbg6KCnvaPj7OmeUTQJ3MYKSVZpUlS0uEck7pESnTY?purpose=inline)
+
+Integration diagrams
+
+[G5 Labs Guides AI Software Architecture Refactors - AI CERTs News](https://images.openai.com/static-rsc-4/m9FFxxEo_h0PP4UZlJ2I4Jbxieb8bHRvSCU8AenAJ3RAvnEvZl2c9rkbF6Y9WubWNeTFkK6ZkYyYkrXATabVtkYHhO7W0CT6zSq6xEiPHD3R3WLfVnGpWubQ6GBjVIW4bEXzQ6xfa11fbEMSDWnKsbwAg36IzRjPUkToX0hvQnM?purpose=inline)
+
+Engineering team photography
+
+Use genuine Karnexus screenshots and team photographs when available. Stock imagery should support the story, not substitute for evidence of delivery.
+
+# **5. Homepage wireframe structure**
+
+The page should follow this order to move visitors from understanding the brand to evaluating its services and products.
+
+## **Homepage layout blueprint**
+
+**01. Navigation**
+
+Sticky
+
+Logo · Company · Services · Products · Industries · Resources · CTA
+
+2\. HERO — DARK SECTION
+
+# **Engineering Business Systems. Building Connected Enterprises.**
+
+Short value proposition, primary CTA, secondary CTA, system architecture visual.
+
+Discuss a Project
+
+Explore Products
+
+**03. Brand introduction**
+
+Business challenges · Karnexus approach · Value proposition
+
+**04. Core services**
+
+ERP Engineering
+
+Odoo Development
+
+Custom Software
+
+API Integration
+
+**05. Product portfolio**
+
+CRM · Payments · Logistics · CommunicationProduct cards with screenshots, features and links
+
+**06. Why Karnexus**
+
+Engineering · Architecture · Integration · Ownership
+
+**07. Industry solutions**
+
+Manufacturing · Distribution · Retail · Services
+
+**08. Delivery process**
+
+Discover → Architect → Engineer → Validate → Deploy → Evolve
+
+**09. Engagement models**
+
+Enterprise projects · Partnerships · Product implementations · Consulting
+
+## **10. Final CTA**
+
+Let's engineer a better way to run your business.
+
+**11. Footer**
+
+Company · Services · Products · Resources · Contact · Legal
+
+### **Homepage conversion strategy**
+
+Every visitor should have a clear next step.
+
+| Visitor                   | CTA                             |
+| ------------------------- | ------------------------------- |
+| Enterprise decision-maker | Discuss an Enterprise Project   |
+| Odoo customer             | Explore Odoo Services           |
+| Technical buyer           | Discuss Technical Requirements  |
+| Product buyer             | View Product Details            |
+| Existing customer         | Product Documentation / Support |
+
+Use one consistent primary CTA throughout the site rather than introducing a different button in every section.
+
+# **6. Product strategy and product pages**
+
+This is an important part of the redesign.
+
+Karnexus should make its product portfolio visible as a separate business line, not bury connectors under generic development services.
+
+## **6.1 Product portfolio structure**
+
+# **Karnexus Products**
+
+Business integrations engineered to extend Odoo and connect enterprise applications.
+
+**CRM Connectors**
+
+[LeadSquared Company Profile Funding & Investors | YourStory](https://images.openai.com/static-rsc-4/qR8bagSoBqCfSrn4ffcBeOVTdQYHkkkEeuE4MJ8p7phAAhYWDJ-9IQFYWhTpeT66Dl-Za1fX6pmbTh1HnLJLbGDRlmPCTVwePFWiBLuoZ9T2QUfoZrOxYuUt9EdWSI_UBr9U1nXXfr4sSFrLYzs7XEAf1Fwznv6PPrL19tU-G4M?purpose=inline)
+
+**LeadSquared – Odoo**
+
+CRM and ERP synchronization
+
+Planned
+
+[‎Kylas App - App Store](https://images.openai.com/static-rsc-4/HTxl0UoKMf3A62ppseO9umyPeHZRn1yNUROUiORe2ELPqnVd9a6xtrD95DD_AHoRfob-xVzZqMP6l5BfTyem_mZh-V1K-3qItn_1FFChe-4CxUqEhNcPWCBi_86qorg0PEpIGAMfNsaSMwnlSr3aSE8ff5DdOHx59EiWl2kgwoA?purpose=inline)
+
+**Kylas – Odoo**
+
+Lead and sales workflow integration
+
+Planned
+
+[Descargar Freshsales CRM varies-with-device para Web Apps - Filehippo.com](https://images.openai.com/static-rsc-4/68xuFOq_Xo777yVggvSgVkkH6yiUNkCWrSwGGuLB9izuzUP05HwTEpvx-VTUy4OMZ0phdZeNitGb6sSnhGKjjE7-vHCv6X7AgfoCMVpErfRfphk3m5yunAp7zNe64senjEIqcAkqyq25A5nMNOI7esMtpxBzlrsZiemyhDHOh28?purpose=inline)
+
+**Freshsales – Odoo**
+
+CRM activity and customer synchronization
+
+Planned
+
+**Payment Connectors**
+
+- Razorpay – Odoo
+- Cashfree – Odoo
+- PayU – Odoo
+
+  **Logistics Connectors**
+- Shiprocket – Odoo
+- Delhivery – Odoo
+
+  **Communication Integrations**
+- WhatsApp Business – Odoo
+
+These are proposed portfolio opportunities, not statements that all modules are already released. The website should distinguish clearly between available, beta, in-development, and planned products.
+
+## **6.2 Product page template**
+
+Every connector should have its own landing page using a consistent structure.
+
+# [CRM Platform] – Odoo Connector
+
+## Connect [CRM Platform] with Odoo. Keep your business data in sync.
+
+Bring your CRM and ERP workflows together with an integration designed to synchronize customer information, sales activities, and business operations between [CRM Platform] and Odoo.
+
+**Primary CTA:** Request a Demo
+
+**Secondary CTA:** View Documentation
+
+---
+
+## Overview
+
+Your CRM manages customer relationships and sales activities. Odoo manages your wider business operations.
+
+The [CRM Platform] – Odoo Connector helps connect these systems through configurable data synchronization and integration workflows.
+
+Reduce repetitive data entry, improve information visibility, and create a more connected sales-to-operations process.
+
+---
+
+## Key Capabilities
+
+- Lead synchronization
+- Contact and customer synchronization
+- Opportunity and sales pipeline synchronization, where supported
+- Configurable field mapping
+- Scheduled synchronization
+- Event-driven synchronization, where supported
+- Error handling and synchronization logs
+- Duplicate management
+- Configurable integration direction
+- Administrative controls
+
+Only list capabilities that have been implemented and tested in the released version.
+
+---
+
+## How It Works
+
+### 1. Connect
+
+Configure the CRM credentials and Odoo integration settings.
+
+### 2. Map
+
+Define the relationship between CRM fields and Odoo models.
+
+### 3. Synchronize
+
+Run scheduled or event-triggered synchronization according to the connector configuration.
+
+### 4. Monitor
+
+Review synchronization activity, errors, and integration status.
+
+---
+
+## Supported Versions
+
+- Odoo versions: [Validated versions]
+- CRM API version: [Validated API version]
+- Hosting: [Odoo.sh / On-premise / Odoo Online compatibility, as applicable]
+- Edition: [Community / Enterprise compatibility]
+
+---
+
+## Configuration and Security
+
+The connector should use the CRM platform's supported authentication mechanisms and securely manage credentials.
+
+Integration activity should be logged appropriately, with configurable permissions and clear error handling.
+
+---
+
+## Documentation
+
+- Installation Guide
+- Configuration Guide
+- Field Mapping Guide
+- Synchronization Guide
+- Troubleshooting
+- Changelog
+
+---
+
+## Pricing
+
+[Price / License model / Subscription period]
+
+Clearly describe included updates, support, installation assistance, and license terms.
+
+---
+
+## Frequently Asked Questions
+
+**Does the connector support bidirectional synchronization?**
+
+Describe the supported synchronization direction for each data model and workflow.
+
+**Can I customize field mapping?**
+
+Explain supported mapping options and customization boundaries.
+
+**Which Odoo versions are supported?**
+
+List only versions validated for the current release.
+
+**Can I use the connector on Odoo.sh or on-premise?**
+
+Specify tested hosting environments and any limitations.
+
+**How do I get technical support?**
+
+Link to the product support process and documentation.
+
+---
+
+## Connect Your CRM with Odoo
+
+Make your sales and business operations work together.
+
+**CTA:** Request a Demo · Contact Product Support
+
+## **6.3 Three initial CRM connector pages**
+
+The first three products should follow the multi-CRM integration strategy.
+
+[LeadSquared Logo PNG Vector (AI) Free Download](https://images.openai.com/static-rsc-4/jzn6a8GeXT2ne-_URewRikMYnzBAIGmHXIrVrqresI5OW8uYCZHAUF_NS2OHKaf8OxvIi6gX84gE_k6nzSZnZk6Js2u4qgPCbVGa2CvkOxEU5nEjOYCd7VfkYVB3mbzXeM4eCzKT-j50eiFrqppA9ISrTjKZjsW_b5cjUxg2M14?purpose=inline)
+
+**LeadSquared – Odoo Connector**
+
+**Positioning:** Connect customer acquisition and sales operations with Odoo.
+
+**Potential use cases:** Lead synchronization, customer creation, sales team workflows, activity visibility, and field mapping.
+
+Initial product priority
+
+[Kylas Sales CRM Reviews 2026: Details, Pricing, & Features | G2](https://images.openai.com/static-rsc-4/KvpgpaWsUb5I8Kx-7dF4cqBR99MAi84LSCqE9wbm0YH4zaEMgXtsNZwUdJmT1Xl6afApwAnyECFVaOYrYd65PlTLpZFYlpYl3d9RxaeEJapxWL0Y8HkTYvuw8xY0eK_pM99kcRNKrmmF1EKDDC2Gs9sbtl13WiW0LvNp4TirhWA?purpose=inline)
+
+**Kylas – Odoo Connector**
+
+**Positioning:** Bridge sales pipeline management and ERP operations.
+
+**Potential use cases:** Lead transfer, contact synchronization, sales ownership, opportunity updates, and customer data consistency.
+
+[Freshworks Freshsales for AI Agents Integration | Freshworks Marketplace](https://images.openai.com/static-rsc-4/4nyupCZSCVU99KaU4E4l-htWkqzOQGlbP0eKbqbFVCVmIdkKbxhFZNN-58eMjCfNvATtVoI1BVgNnoUaS9RrRzGkrs0giP0lI8jnPL2HqDd1XdydEoBNxZ1xHbm7jjPNNcsmXbl285szm9WTrrSTzxkJrxrZiPQOe8LxNQ53mNE?purpose=inline)
+
+**Freshsales – Odoo Connector**
+
+**Positioning:** Connect CRM engagement and customer information with Odoo business processes.
+
+**Potential use cases:** Contact synchronization, lead management, sales activity visibility, and configurable data mapping.
+
+### **Product page requirements**
+
+Each product should eventually include:
+
+1. Product screenshots and a short demonstration video.
+2. Tested Odoo versions and supported hosting environments.
+3. Integration architecture diagram.
+4. Feature list with clear limitations.
+5. Installation and configuration documentation.
+6. Pricing and licensing terms.
+7. Changelog and release history.
+8. Support policy and response expectations.
+9. Security and credential-handling information.
+10. Odoo Apps Store listing link, when published.
+
+For the Odoo Apps Store, each product page should link directly to its corresponding listing. The website remains the central brand and product discovery experience.
+
+# **7. SEO strategy**
+
+The SEO strategy should target two separate search-intent groups:
+
+- Enterprise customers looking for ERP and software engineering partners.
+- Odoo users looking for specific integration products.
+
+These audiences need different landing pages and conversion paths.
+
+## **7.1 Keyword strategy**
+
+| Page                | Primary keyword                     | Supporting keywords                         |
+| ------------------- | ----------------------------------- | ------------------------------------------- |
+| Homepage            | ERP software development company    | Enterprise software engineering, custom ERP |
+| ERP Engineering     | ERP development services            | ERP customization, ERP consulting           |
+| Odoo Development    | Odoo development company            | Odoo developer, custom Odoo modules         |
+| Odoo Migration      | Odoo migration services             | Odoo version upgrade                        |
+| Custom Software     | Custom software development company | Python development, backend engineering     |
+| API Integration     | API integration services            | ERP API integration, system integration     |
+| CRM Connectors      | Odoo CRM integration                | CRM connector for Odoo                      |
+| LeadSquared product | LeadSquared Odoo integration        | LeadSquared connector                       |
+| Kylas product       | Kylas Odoo integration              | Kylas CRM connector                         |
+| Freshsales product  | Freshsales Odoo integration         | Freshsales connector                        |
+| Industries          | ERP for manufacturing               | Manufacturing ERP solutions                 |
+
+Keyword priorities should be validated with actual search-volume, difficulty, and conversion data before committing to a content calendar.
+
+## **7.2 International SEO**
+
+Because the target audience is global, use a location-neutral primary website.
+
+Recommended structure:
+
+- `/services/odoo-development/`
+- `/products/leadsquared-odoo-connector/`
+- `/industries/manufacturing/`
+
+Build regional landing pages only when there is genuinely relevant market-specific information.
+
+Potential regional content:
+
+- Odoo Development Services in India
+- ERP Integration Services in the UAE
+- Enterprise Software Development in the Middle East
+- Global Odoo Integration and Customization Services
+
+Avoid creating dozens of near-identical city pages.
+
+For international expansion:
+
+- Use correct currency and regional pricing where applicable.
+- Explain supported time zones and support hours.
+- Provide clear commercial and support terms.
+- Use `hreflang` only if separate language or regional versions are introduced.
+
+## **7.3 Technical SEO checklist**
+
+- Unique page titles and meta descriptions.
+- One clear H1 per page.
+- Canonical URLs.
+- XML sitemap.
+- Robots.txt.
+- Breadcrumb navigation.
+- Descriptive image alt text.
+- Optimized image formats and dimensions.
+- Internal links between products, services, and industry pages.
+- Mobile-friendly layouts.
+- Core Web Vitals monitoring.
+- Structured data for Organization, WebSite, BreadcrumbList, and relevant SoftwareApplication pages.
+- Search Console and analytics configuration.
+
+Do not use Product or SoftwareApplication structured data to imply ratings, reviews, pricing, or availability that are not genuine and current.
+
+## **7.4 Content marketing strategy**
+
+Create technical content that demonstrates real engineering capability.
+
+Suggested articles:
+
+| Topic                                                  | Search intent        |
+| ------------------------------------------------------ | -------------------- |
+| How to Integrate LeadSquared with Odoo                 | Product discovery    |
+| How to Integrate Kylas CRM with Odoo                   | Product discovery    |
+| Freshsales vs Odoo CRM: Integration Approaches         | Technical evaluation |
+| Odoo API Integration: Architecture and Best Practices  | Technical research   |
+| Odoo Migration: Planning a Version Upgrade             | Service discovery    |
+| Building Reliable ERP Synchronization Jobs             | Technical authority  |
+| Designing Error Handling for ERP Integrations          | Technical authority  |
+| Manufacturing ERP: Customization vs Standard Workflows | Enterprise research  |
+| Connecting Payment Gateways with Odoo                  | Product discovery    |
+| Building Maintainable Custom Odoo Modules              | Technical authority  |
+
+Each article should include practical examples, architecture diagrams, implementation considerations, and relevant internal links.
+
+# **8. Trust and enterprise credibility**
+
+For enterprise customers, design alone will not establish credibility. Karnexus must demonstrate that it can deliver and support serious engineering work.
+
+## **Recommended trust elements**
+
+| Element         | What to publish                                                     |
+| --------------- | ------------------------------------------------------------------- |
+| Company profile | Clear legal/company information and operating details               |
+| Team            | Real engineering team profiles and responsibilities                 |
+| Portfolio       | Genuine projects, with client permission                            |
+| Case studies    | Business problem, architecture, implementation, measurable outcomes |
+| Technology      | Actual tools, platforms, and versions used                          |
+| Delivery        | Project methodology, QA, deployment, documentation                  |
+| Security        | Development and credential-handling practices                       |
+| Support         | Support process, scope, and escalation route                        |
+| Products        | Live screenshots, changelogs, documentation, and release status     |
+
+### **Case-study format**
+
+Every case study should explain:
+
+1. Client and industry, where disclosure is permitted.
+2. The business challenge.
+3. Existing systems and technical constraints.
+4. The architecture and engineering approach.
+5. The implementation.
+6. Measured outcomes, only where verifiable.
+7. Technologies used.
+8. The final system or product screenshots.
+
+If a project is a hypothetical blueprint, label it as an illustrative solution concept. Do not present it as a completed client engagement.
+
+# **9. Conversion and lead-generation strategy**
+
+The website should generate two types of leads independently.
+
+## **Enterprise lead funnel**
+
+**Visitor discovers Karnexus**
+
+Search · Referral · Technical content
+
+**Reviews capabilities**
+
+Services · Industries · Engineering approach
+
+**Discuss an enterprise project**
+
+Project enquiry form
+
+Conversion
+
+**Qualified opportunity**
+
+Discovery · Proposal · Engagement
+
+## **Product buyer funnel**
+
+**Searches for a connector**
+
+Example: LeadSquared Odoo integration
+
+**Product landing page**
+
+Features · Compatibility · Screenshots
+
+**Documentation / Demo / Pricing**
+
+Conversion
+
+**Product purchase or enquiry**
+
+### **Recommended enquiry forms**
+
+**Enterprise project form**
+
+- Name
+- Business email
+- Company
+- Country
+- Project type
+- Existing ERP / technology
+- Brief project description
+- Expected engagement timeline
+
+**Product enquiry form**
+
+- Name
+- Business email
+- Product
+- Odoo version
+- Hosting environment
+- Requirement or issue
+
+Keep the forms short and collect additional details during follow-up.
+
+# **10. Recommended technical implementation**
+
+Given Karnexus's existing Odoo and Python engineering positioning, I recommend a website architecture that can grow with both business lines.
+
+| Layer              | Recommendation                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| Website framework  | Continue with the existing stack if maintainable; otherwise evaluate a modern CMS or Next.js |
+| Content management | Manage services, products, articles, and case studies as structured content                  |
+| Product catalogue  | Dedicated product content model                                                              |
+| Forms              | Secure enquiry handling with spam protection                                                 |
+| Analytics          | Google Analytics 4 and Search Console                                                        |
+| SEO                | Metadata, structured data, sitemap, canonical URLs                                           |
+| Hosting            | Production and staging environments                                                          |
+| Performance        | CDN, image optimization, caching                                                             |
+| Integrations       | CRM, email, analytics, and support workflows                                                 |
+| Security           | HTTPS, access controls, backups, and dependency updates                                      |
+
+### **Suggested content architecture**
+
+```
+Website
+│
+├── Company
+│   ├── About
+│   ├── Approach
+│   └── Engineering Principles
+│
+├── Services
+│   ├── ERP Engineering
+│   ├── Odoo Development
+│   ├── Custom Software
+│   └── System Integration
+│
+├── Products
+│   ├── Product Categories
+│   └── Individual Connectors
+│
+├── Industries
+│   ├── Manufacturing
+│   ├── Distribution
+│   └── Retail
+│
+├── Resources
+│   ├── Articles
+│   ├── Guides
+│   └── Documentation
+│
+└── Conversion
+    ├── Enterprise Enquiries
+    ├── Product Enquiries
+    └── Support Requests
+```
+
+The important architectural decision is to make products, services, articles, and case studies independently manageable. That way, adding a new Odoo connector should not require rebuilding the website.
+
+# **11. Implementation roadmap**
+
+A practical rollout should prioritize the brand and conversion experience before expanding the entire content library.
+
+## **12-week redesign roadmap**
+
+1. **Weeks 1–2: Brand and strategy**
+   - Finalize positioning and messaging.
+   - Confirm logo and visual identity.
+   - Finalize navigation and sitemap.
+   - Define enterprise and product conversion paths.
+2. **Weeks 3–4: UX and visual design**
+   - Homepage wireframes.
+   - Service and product page templates.
+   - Responsive design system.
+   - Design reviews and approvals.
+3. **Weeks 5–7: Website development**
+   - Build homepage and company pages.
+   - Build service pages.
+   - Build product catalogue and product templates.
+   - Implement contact and enquiry forms.
+4. **Weeks 8–9: Content and credibility**
+   - Add genuine project examples.
+   - Publish product documentation.
+   - Add team and company information.
+   - Prepare technical articles.
+5. **Weeks 10–11: SEO and quality assurance**
+   - Technical SEO.
+   - Mobile testing.
+   - Performance testing.
+   - Accessibility and form testing.
+   - Analytics configuration.
+6. **Week 12: Launch**
+   - Production deployment.
+   - Redirect mapping.
+   - Search Console submission.
+   - Conversion tracking.
+   - Post-launch monitoring.
+
+### **Launch priorities**
+
+| Priority | Deliverable                                           |
+| -------- | ----------------------------------------------------- |
+| P0       | Homepage, navigation, company positioning             |
+| P0       | ERP engineering and Odoo service pages                |
+| P0       | Contact and enterprise enquiry flows                  |
+| P1       | Product catalogue and first three CRM connector pages |
+| P1       | About, industries, and engineering approach           |
+| P1       | SEO foundations and analytics                         |
+| P2       | Case studies and technical resource library           |
+| P2       | Additional payment and logistics product pages        |
+| P3       | Regional landing pages and multilingual expansion     |
+
+# **12. Brand success metrics**
+
+Measure the new website as a business-development and product-sales channel, not simply as a design project.
+
+| Metric                           | What it measures                |
+| -------------------------------- | ------------------------------- |
+| Qualified enterprise enquiries   | Enterprise lead generation      |
+| Enquiry-to-meeting rate          | Lead quality and conversion     |
+| Product page visits              | Product discovery               |
+| Documentation engagement         | Technical buyer interest        |
+| Demo requests                    | Product purchase intent         |
+| Product conversion rate          | Product commercial performance  |
+| Organic non-branded traffic      | SEO growth                      |
+| Organic product keyword rankings | Connector discovery             |
+| Returning visitors               | Brand and product consideration |
+| Case-study engagement            | Enterprise credibility          |
+
+Establish baseline measurements at launch, then set realistic targets after the first 30–60 days of traffic data.
+
+# **13. Final strategic recommendation**
+
+Karnexus should be built around a single, clear idea:
+
+**An enterprise engineering company that also builds its own software products.**
+
+That is stronger than presenting Karnexus as either a conventional development agency or a small Odoo connector vendor.
+
+The website should communicate the following hierarchy:
+
+1. **The company:** A serious global ERP and software engineering partner.
+2. **The capabilities:** Enterprise ERP, Odoo, Python, custom software, and integrations.
+3. **The products:** Commercial software connectors that solve repeatable integration problems.
+4. **The proof:** Real engineering work, documented delivery, product demonstrations, and measurable outcomes.
+5. **The action:** Discuss a project or explore a product.
+
+The biggest strategic change is moving from a website that primarily explains what Karnexus can develop to a website that clearly demonstrates what Karnexus can engineer, what products it offers, who it serves, and why an enterprise should trust it.
+
+**My recommendation: keep the Karnexus master brand, introduce the two divisions — Karnexus Engineering and Karnexus Products — and launch the redesigned site with a strong enterprise homepage plus three focused CRM connector pages.**
+
+## **What I would build first**
+
+The most important decision is to avoid launching all pages at once. Start with these six:
+
+1. Homepage — the new enterprise positioning.
+2. About Karnexus — company story and engineering principles.
+3. ERP & Odoo Engineering — your primary services page.
+4. Custom Software & Integration — your broader technical capability.
+5. Products — the product catalogue.
+6. LeadSquared, Kylas, and Freshsales connector pages — your initial product portfolio.
+
+This gives Karnexus a coherent corporate identity and a visible product business from the first release.
+
+**One important implementation note:** your current website mentions Odoo versions 15–18, while your product strategy targets versions 17–20. Update the website only after verifying which versions are actually supported and tested for each service and connector. Enterprise buyers will notice inconsistencies.
+
+The next useful deliverable would be a **complete, implementation-ready homepage UI design with responsive desktop and mobile layouts**, followed by the actual page components and content structure.

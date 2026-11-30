@@ -36,28 +36,28 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  companyName: 'Karnexus Software',
+  companyName: 'Karnexus',
   domain: 'karnexus.com',
   baseUrl: 'https://karnexus.com',
   founder: {
-    name: 'Senior Freelance Engineer',
-    role: 'Principal ERP Architect & Full-Stack Systems Specialist',
-    bio: 'Independent software engineering practice delivering end-to-end custom ERP systems, Odoo implementations, and robust full-stack & Python backend architectures. Direct technical communication without agency overhead.',
-    skills: ['Custom ERP Architecture', 'Odoo ERP', 'Python', 'FastAPI', 'Django', 'React / TypeScript', 'PostgreSQL', 'Docker', 'RESTful APIs', 'Microservices', 'Linux Systems'],
+    name: 'Karnexus Engineering',
+    role: 'Enterprise ERP & Systems Engineering',
+    bio: 'Karnexus designs, builds, integrates, and modernizes enterprise ERP platforms, Odoo systems, custom backend software, and commercial integration products.',
+    skills: ['Enterprise ERP Engineering', 'Odoo Development', 'Python', 'FastAPI', 'Django', 'PostgreSQL', 'REST APIs & Webhooks', 'System Integration', 'Docker', 'System Modernization'],
   },
   contact: {
     email: 'contact@karnexus.com',
-    phone: null, // Configurable: Add formatted phone number e.g. "+91 98765 43210" when available
-    whatsapp: null, // Configurable: Add WhatsApp phone string e.g. "+919876543210" when available
-    bookingUrl: null, // Configurable: Add scheduling URL when available
-    location: 'India',
+    phone: null,
+    whatsapp: null,
+    bookingUrl: null,
+    location: 'Global Delivery',
   },
   hero: {
-    headline: 'Custom ERP systems. Odoo expertise. Software engineered for your business.',
+    headline: 'Engineering Business Systems. Building Connected Enterprises.',
     subheadline:
-      'Karnexus Software engineers end-to-end custom ERP platforms tailored to your unique operational DNA, while providing specialized Odoo consulting, customizations, migrations, and scalable backend integrations.',
-    primaryCta: 'Discuss Your Project',
-    secondaryCta: 'Explore Our Services',
+      'We design, develop, integrate, and modernize enterprise software that helps businesses operate with greater efficiency, control, and confidence.',
+    primaryCta: 'Discuss an Enterprise Project',
+    secondaryCta: 'Explore Our Products',
   },
 };
 
@@ -466,74 +466,74 @@ export interface DeliveryStep {
 export const deliveryProcess: DeliveryStep[] = [
   {
     number: '01',
-    title: 'Discovery & Scope Alignment',
+    title: 'Discover',
     description:
-      'We examine your operational processes, data flows, and pain points to define a clear, non-negotiable scope before writing any code.',
+      'Understand business requirements, existing systems, operational workflows, and technical constraints.',
     activities: [
-      'Workflow review and stakeholder interviews',
-      'Data mapping and legacy system evaluation',
-      'Feasibility analysis and architecture blueprint',
-      'Transparent milestone-based timeline proposal',
+      'Stakeholder interviews and workflow mapping',
+      'Audit of existing ERP, CRM, and legacy databases',
+      'Gap analysis and scope alignment',
+      'Commercial and milestone roadmap definition',
     ],
   },
   {
     number: '02',
-    title: 'Architecture & Technical Planning',
+    title: 'Architect',
     description:
-      'We design maintainable data models, database schemas, and integration points to avoid rework down the road.',
+      'Define the solution architecture, integrations, data structures, and implementation roadmap.',
     activities: [
-      'PostgreSQL schema and model relationship design',
-      'API contract specification (OpenAPI schemas)',
-      'Security role permissions and data access boundary planning',
-      'Staging environment and Docker container setup',
+      'Relational schema and Odoo model architecture',
+      'API contracts, webhook specs, and field mappings',
+      'Access control, security boundaries, and credential design',
+      'Staging environment and deployment blueprint',
     ],
   },
   {
     number: '03',
-    title: 'Iterative Development',
+    title: 'Engineer',
     description:
-      'We write clean, documented code in short milestones, providing continuous access to staging environments for early feedback.',
+      'Build ERP customizations, software components, backend APIs, and system integrations.',
     activities: [
-      'Adherence to Odoo community and PEP8 coding standards',
-      'Automated unit and integration testing',
-      'Weekly staging updates for hands-on review',
-      'Direct technical communication throughout',
+      'Clean modular Odoo addons without core modifications',
+      'Python, FastAPI, and Django service implementation',
+      'Sync engines with structured error handling and retries',
+      'Regular staging milestones and transparent progress reviews',
     ],
   },
   {
     number: '04',
-    title: 'Rigorous Testing & Data Verification',
+    title: 'Validate',
     description:
-      'We validate business logic against real edge cases and dry-run data migrations until numbers match down to the cent.',
+      'Test business scenarios, data consistency, performance, security, and failure handling.',
     activities: [
-      'Edge-case testing across operational workflows',
-      'Dry-run data imports and reconciliation checks',
-      'Performance profiling under concurrent simulated load',
-      'User Acceptance Testing (UAT) guidance',
+      'End-to-end operational scenario and regression testing',
+      'Data reconciliation and dry-run migration checks',
+      'Query profiling and concurrency validation',
+      'Structured User Acceptance Testing (UAT)',
     ],
   },
   {
     number: '05',
-    title: 'Cutover & Production Deployment',
+    title: 'Deploy',
     description:
-      'We execute planned cutover checklists during scheduled windows, minimizing business downtime to near zero.',
+      'Prepare environments, deployment procedures, monitoring, and controlled production rollout.',
     activities: [
-      'Pre-scheduled off-hours cutover window',
-      'Final delta data sync and migration validation',
-      'NGINX, SSL, and automated backup verification',
-      'Direct go-live monitoring with immediate priority response',
+      'Dockerized staging-to-production release procedures',
+      'Scheduled cutover checklists and rollback verification',
+      'Automated backup policies and log monitoring',
+      'Post-cutover operational verification',
     ],
   },
   {
     number: '06',
-    title: 'Documentation, Handover & Support',
+    title: 'Support & Evolve',
     description:
-      'We deliver clean repositories, system documentation, and administrator guides so you retain total ownership of your software.',
+      'Provide documentation, knowledge transfer, ongoing improvements, and agreed support services.',
     activities: [
-      'Complete Git repository handover with clean commit history',
-      'System runbooks and administrator guides',
-      'User training recordings or documentation',
-      'Structured post-launch warranty and maintenance support',
+      'Technical architecture docs and administrator runbooks',
+      'Structured handover and team enablement',
+      'Maintenance, upgrades, and ongoing enhancements',
+      'Agreed product and engineering support workflows',
     ],
   },
 ];
@@ -545,29 +545,29 @@ export interface WhyWorkWithUsItem {
 
 export const whyWorkWithUs: WhyWorkWithUsItem[] = [
   {
-    title: 'Direct Technical Communication',
+    title: 'Business-Led Engineering',
     description:
-      'You talk directly with the freelance engineer building your system. No non-technical account managers translating your requirements incorrectly.',
+      'We begin by understanding the business process, operational constraints, and desired outcomes before defining the technology.',
   },
   {
-    title: 'Maintainable, Future-Proof Code',
+    title: 'Architecture Built for Maintainability',
     description:
-      'We write clean Odoo modules using proper inheritance and standard Python patterns. We never hack core files, ensuring your system remains upgradeable.',
+      'We prioritize clear architecture, modular development, documented interfaces, and maintainable code that teams can operate long-term.',
   },
   {
-    title: 'Clear, Realistic Scope',
+    title: 'Connected Systems',
     description:
-      'We define clear milestones, honest timelines, and tangible deliverables. We do not make vague promises or upsell unnecessary bloated modules.',
+      'We design integrations with attention to data mapping, synchronization reliability, failure handling, and operational visibility.',
   },
   {
-    title: 'Thorough Technical Documentation',
+    title: 'Ownership and Transparency',
     description:
-      'Every module, API, and deployment includes clear documentation, schema models, and operational runbooks for your team.',
+      'We provide clear technical documentation, deployment knowledge, and transparent project communication. Intellectual property and source-code ownership are agreed explicitly in each engagement.',
   },
   {
-    title: 'Structured Handover & Full Code Ownership',
+    title: 'A Product Mindset',
     description:
-      'All custom code, configurations, and scripts belong entirely to your company. No vendor lock-in or proprietary licensing traps.',
+      'We build reusable capabilities and commercial software products that address recurring business problems, rather than treating every challenge as an isolated implementation.',
   },
 ];
 
@@ -703,7 +703,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Who will actually work on my project?',
     answer:
-      'You work directly with your dedicated freelance engineer. Unlike large agencies that assign senior salespeople and then hand off code to junior contractors, you receive senior-level engineering attention throughout the entire lifecycle.',
+      'You collaborate directly with senior Karnexus software and ERP engineers from discovery through production deployment. There are no non-technical sales handoffs or opaque outsourcing layers.',
   },
   {
     question: 'How do you handle source code ownership and deployments?',
