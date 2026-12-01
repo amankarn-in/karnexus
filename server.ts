@@ -3,6 +3,13 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
+import {
+  EnquiryPayload,
+  EmailMessage,
+  validateAndPrepareEnquiry,
+} from './functions/api/_enquiry-templates';
+import { checkRateLimit, verifyTurnstileToken } from './functions/api/_lead-security';
+import { dispatchToCrmAdapter } from './functions/api/_crm-adapter';
 
 dotenv.config();
 
@@ -12,9 +19,9 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
-app.use(express.json());
+// Enforce strict 32 KB body ceiling for lead submissions
+app.use(express.json({ limit: '32kb' }));
 
-// API: Health check & configuration status
 app.get('/api/health', (_req: Request, res: Response) => {
   const hasGmail = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
   const hasResend = Boolean(process.env.RESEND_API_KEY);
@@ -26,314 +33,225 @@ app.get('/api/health', (_req: Request, res: Response) => {
 
   res.json({
     status: 'ok',
-    service: 'Karnexus Software API (Cloudflare & Local Dev)',
-    provider: hasResend ? 'Resend' : hasGmail ? 'Gmail SMTP' : hasBrevo ? 'Brevo' : hasSmtp ? 'SMTP' : 'None',
+    service: 'Karnexus API (Cloudflare & Local Dev)',
+    provider: hasResend
+      ? 'Resend'
+      : hasGmail
+        ? 'Gmail SMTP'
+        : hasBrevo
+          ? 'Brevo'
+          : hasSmtp
+            ? 'SMTP'
+            : 'None',
     emailConfigured: isEmailConfigured,
+    turnstileEnabled: Boolean(process.env.TURNSTILE_SECRET_KEY?.trim()),
+    crmAdapterEnabled: Boolean(process.env.CRM_WEBHOOK_URL?.trim()),
+    endpoints: ['/api/leads', '/api/enquire', '/api/health'],
   });
 });
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+async function dispatchServerEmail(params: {
+  to: string;
+  replyTo: string;
+  message: EmailMessage;
+}): Promise<{ configured: boolean; provider: string }> {
+  const senderEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev';
+  const formattedFrom = senderEmail.includes('<') ? senderEmail : `Karnexus <${senderEmail}>`;
+
+  if (process.env.RESEND_API_KEY) {
+    const resendRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: formattedFrom,
+        to: [params.to],
+        reply_to: params.replyTo,
+        subject: params.message.subject,
+        text: params.message.text,
+        html: params.message.html,
+      }),
+    });
+
+    if (!resendRes.ok) {
+      const errorText = await resendRes.text();
+      throw new Error(`Resend delivery failed: ${errorText}`);
+    }
+    return { configured: true, provider: 'Resend' };
+  }
+
+  if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD.replace(/\s+/g, ''),
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"Karnexus" <${process.env.GMAIL_USER}>`,
+      to: params.to,
+      replyTo: params.replyTo,
+      subject: params.message.subject,
+      text: params.message.text,
+      html: params.message.html,
+    });
+    return { configured: true, provider: 'Gmail SMTP' };
+  }
+
+  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587,
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"Karnexus" <${senderEmail}>`,
+      to: params.to,
+      replyTo: params.replyTo,
+      subject: params.message.subject,
+      text: params.message.text,
+      html: params.message.html,
+    });
+    return { configured: true, provider: 'SMTP' };
+  }
+
+  return { configured: false, provider: 'None' };
 }
 
-// API: Project enquiry & Odoo module support submission
-app.post('/api/enquire', async (req: Request, res: Response): Promise<void> => {
-  const {
-    submissionType,
-    name,
-    email,
-    company,
-    service,
-    description,
-    budget,
-    timeline,
-    honeypot,
-    supportMeta,
-  } = req.body;
+async function handleLeadSubmission(req: Request, res: Response): Promise<void> {
+  const clientIp =
+    (typeof req.headers['cf-connecting-ip'] === 'string' && req.headers['cf-connecting-ip']) ||
+    (typeof req.headers['x-forwarded-for'] === 'string' &&
+      req.headers['x-forwarded-for'].split(',')[0]?.trim()) ||
+    req.ip ||
+    'unknown';
 
-  // Basic bot/spam protection via honeypot
-  if (honeypot && typeof honeypot === 'string' && honeypot.trim().length > 0) {
-    res.status(400).json({
+  const rateCheck = checkRateLimit(clientIp);
+  if (!rateCheck.allowed) {
+    res.setHeader('Retry-After', String(rateCheck.retryAfterSeconds));
+    res.status(429).json({
       success: false,
-      error: 'Invalid submission detected.',
-    });
-    return;
-  }
-
-  // Server-side validation
-  if (!name || typeof name !== 'string' || name.trim().length === 0) {
-    res.status(400).json({
-      success: false,
-      error: 'Please provide your full name.',
-    });
-    return;
-  }
-
-  if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    res.status(400).json({
-      success: false,
-      error: 'Please provide a valid work email address.',
-    });
-    return;
-  }
-
-  if (!service || typeof service !== 'string' || service.trim().length === 0) {
-    res.status(400).json({
-      success: false,
-      error: 'Please select the service required.',
-    });
-    return;
-  }
-
-  if (!description || typeof description !== 'string' || description.trim().length < 10) {
-    res.status(400).json({
-      success: false,
-      error: 'Please provide a brief description of your project (at least 10 characters).',
-    });
-    return;
-  }
-
-  const hasGmail = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
-  const hasResend = Boolean(process.env.RESEND_API_KEY);
-  const hasBrevo = Boolean(process.env.BREVO_API_KEY);
-  const hasSmtp = Boolean(
-    process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
-  );
-  const isEmailConfigured = hasGmail || hasResend || hasBrevo || hasSmtp;
-
-  if (!isEmailConfigured) {
-    res.status(503).json({
-      success: false,
-      configured: false,
       error:
-        'Online enquiry dispatch is not currently configured on this environment. Please email us directly at contact@karnexus.com with your project details.',
+        'Too many submissions from this network in a short period. Please wait a few minutes or email contact@karnexus.com directly.',
       contactEmail: 'contact@karnexus.com',
     });
     return;
   }
 
-  const destinationEmail = process.env.NOTIFICATION_EMAIL || 'contact@karnexus.com';
-  const senderEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev';
-  const isModuleSupport = submissionType === 'odoo_module_support' && Boolean(supportMeta);
-  const submittedAt = new Date().toISOString();
+  const payload = (req.body || {}) as EnquiryPayload;
 
-  let subject: string;
-  let emailText: string;
-  let emailHtml: string;
-
-  if (isModuleSupport && supportMeta) {
-    const ticketId = String(supportMeta.ticketId || 'KNX-SUP').trim();
-    const moduleName = String(supportMeta.moduleName || service).trim();
-    const odooVersion = String(supportMeta.odooVersion || 'Not specified').trim();
-    const odooEdition = String(supportMeta.odooEdition || 'Not specified').trim();
-    const hosting = String(supportMeta.hosting || 'Not specified').trim();
-    const requestType = String(supportMeta.requestType || 'Module Support').trim();
-    const orderRef = String(supportMeta.orderRef || 'Not specified').trim();
-    const subjectSummary = String(supportMeta.subjectSummary || 'Module Support Query').trim();
-    const traceback = String(supportMeta.traceback || '').trim();
-
-    subject = `[Odoo Support][${odooVersion}] ${moduleName} — ${requestType} (${ticketId})`;
-
-    emailText = `
-New Odoo Module Support Request - Karnexus Software
----------------------------------------------------
-Ticket Reference: ${ticketId}
-Request Type: ${requestType}
-Module: ${moduleName}
-Odoo Version: ${odooVersion}
-Odoo Edition: ${odooEdition}
-Hosting Environment: ${hosting}
-Apps Store Order Ref: ${orderRef}
-
-Customer Name: ${name}
-Work Email: ${email}
-Company: ${company || 'Not specified'}
-
-Subject: ${subjectSummary}
-
-Query Details:
-${description}
-${traceback ? `\nError Traceback / Server Log:\n${traceback}\n` : ''}
-Submitted on: ${submittedAt}
-    `.trim();
-
-    emailHtml = `
-    <div style="font-family: Arial, sans-serif; max-width: 640px; line-height: 1.6; color: #1e293b;">
-      <h2 style="color: #4338ca; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Odoo Module Support Request (${escapeHtml(ticketId)})</h2>
-      <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
-        <tr><td style="padding: 8px; font-weight: bold; width: 170px;">Ticket Ref:</td><td style="padding: 8px; font-family: monospace;">${escapeHtml(ticketId)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Request Type:</td><td style="padding: 8px;">${escapeHtml(requestType)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Module:</td><td style="padding: 8px; font-family: monospace;">${escapeHtml(moduleName)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Odoo Version:</td><td style="padding: 8px;">Odoo ${escapeHtml(odooVersion)} (${escapeHtml(odooEdition)})</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Hosting:</td><td style="padding: 8px;">${escapeHtml(hosting)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Apps Order Ref:</td><td style="padding: 8px;">${escapeHtml(orderRef)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Customer Name:</td><td style="padding: 8px;">${escapeHtml(name)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Work Email:</td><td style="padding: 8px;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Company:</td><td style="padding: 8px;">${escapeHtml(company || 'Not specified')}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Subject:</td><td style="padding: 8px;"><strong>${escapeHtml(subjectSummary)}</strong></td></tr>
-      </table>
-      <h3 style="color: #0f172a; margin-top: 24px;">Query Details:</h3>
-      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; white-space: pre-wrap;">${escapeHtml(description)}</div>
-      ${
-        traceback
-          ? `<h3 style="color: #0f172a; margin-top: 24px;">Error Traceback / Server Log:</h3>
-             <pre style="background-color: #0f172a; color: #f8fafc; border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap;">${escapeHtml(traceback)}</pre>`
-          : ''
-      }
-    </div>
-  `;
-  } else {
-    subject = `[Project Enquiry] ${service} - ${name} (${company || 'Individual'})`;
-
-    emailText = `
-New Project Enquiry - Karnexus Software
----------------------------------------
-Client Name: ${name}
-Work Email: ${email}
-Company: ${company || 'Not specified'}
-Service Required: ${service}
-Budget Range: ${budget || 'Not specified'}
-Expected Timeline: ${timeline || 'Not specified'}
-
-Project Description:
-${description}
-
-Submitted on: ${submittedAt}
-    `.trim();
-
-    emailHtml = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; line-height: 1.6; color: #1e293b;">
-      <h2 style="color: #4338ca; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">New Project Enquiry – Karnexus Software</h2>
-      <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
-        <tr><td style="padding: 8px; font-weight: bold; width: 140px;">Client Name:</td><td style="padding: 8px;">${escapeHtml(name)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Work Email:</td><td style="padding: 8px;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Company:</td><td style="padding: 8px;">${escapeHtml(company || 'Not specified')}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Service Required:</td><td style="padding: 8px;">${escapeHtml(service)}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Budget Range:</td><td style="padding: 8px;">${escapeHtml(budget || 'Not specified')}</td></tr>
-        <tr><td style="padding: 8px; font-weight: bold;">Timeline:</td><td style="padding: 8px;">${escapeHtml(timeline || 'Not specified')}</td></tr>
-      </table>
-      <h3 style="color: #0f172a; margin-top: 24px;">Project Description:</h3>
-      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; white-space: pre-wrap;">${escapeHtml(description)}</div>
-    </div>
-  `;
+  const turnstileCheck = await verifyTurnstileToken({
+    secretKey: process.env.TURNSTILE_SECRET_KEY,
+    token: payload.turnstileToken,
+    remoteIp: clientIp,
+  });
+  if (!turnstileCheck.verified) {
+    res.status(400).json({
+      success: false,
+      error: turnstileCheck.error || 'Human verification failed. Please retry.',
+    });
+    return;
   }
 
+  const prepared = validateAndPrepareEnquiry(payload);
+  if (!prepared.ok) {
+    res.status(400).json({ success: false, error: prepared.error });
+    return;
+  }
+
+  const destinationEmail = process.env.NOTIFICATION_EMAIL || 'contact@karnexus.com';
+
   try {
-    const formattedFrom = senderEmail.includes('<')
-      ? senderEmail
-      : `Karnexus Software <${senderEmail}>`;
+    const dispatch = await dispatchServerEmail({
+      to: destinationEmail,
+      replyTo: prepared.data.prospectEmail,
+      message: prepared.data.internalEmail,
+    });
 
-    // 1. Resend API (Same as Cloudflare Worker / Pages Functions)
-    if (hasResend) {
-      const resendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: formattedFrom,
-          to: [destinationEmail],
-          reply_to: email,
-          subject,
-          text: emailText,
-          html: emailHtml,
-        }),
-      });
-
-      if (!resendRes.ok) {
-        const errorText = await resendRes.text();
-        throw new Error(`Resend delivery failed: ${errorText}`);
-      }
-
-      res.json({
-        success: true,
-        configured: true,
-        provider: 'Resend',
-        message: 'Thank you for contacting Karnexus Software. Your enquiry has been received.',
+    if (!dispatch.configured) {
+      res.status(503).json({
+        success: false,
+        configured: false,
+        error:
+          'Online enquiry dispatch is not currently configured on this environment. Please email us directly at contact@karnexus.com with your project details.',
+        contactEmail: 'contact@karnexus.com',
       });
       return;
     }
 
-    // 2. Direct Gmail SMTP (Node.js)
-    if (hasGmail) {
-      const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: process.env.GMAIL_USER,
-          pass: (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, ''),
-        },
+    let acknowledgementSent = false;
+    try {
+      await dispatchServerEmail({
+        to: prepared.data.prospectEmail,
+        replyTo: destinationEmail,
+        message: prepared.data.acknowledgementEmail,
       });
-
-      await transporter.sendMail({
-        from: `"Karnexus Website Enquiries" <${process.env.GMAIL_USER}>`,
-        to: destinationEmail,
-        replyTo: email,
-        subject,
-        text: emailText,
-        html: emailHtml,
-      });
-
-      res.json({
-        success: true,
-        configured: true,
-        provider: 'Gmail SMTP',
-        message: 'Thank you for contacting Karnexus Software. Your enquiry has been received.',
-      });
-      return;
+      acknowledgementSent = true;
+    } catch (ackErr: unknown) {
+      console.warn('Prospect acknowledgement email skipped/failed:', ackErr);
     }
 
-    // 2. SMTP Transport
-    if (hasSmtp) {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587,
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
-      });
+    const crmResult = await dispatchToCrmAdapter(
+      {
+        CRM_WEBHOOK_URL: process.env.CRM_WEBHOOK_URL,
+        CRM_WEBHOOK_SECRET: process.env.CRM_WEBHOOK_SECRET,
+        CRM_PROVIDER: process.env.CRM_PROVIDER,
+      },
+      prepared.data.leadRecord
+    );
 
-      await transporter.sendMail({
-        from: `"Karnexus Website Enquiries" <${senderEmail}>`,
-        to: destinationEmail,
-        replyTo: email,
-        subject,
-        text: emailText,
-        html: emailHtml,
-      });
-
-      res.json({
-        success: true,
-        configured: true,
-        message: 'Thank you for contacting Karnexus Software. Your enquiry has been received.',
-      });
-      return;
-    }
-
-    res.status(503).json({
-      success: false,
-      configured: false,
-      error: 'No valid email delivery provider configured.',
+    res.json({
+      success: true,
+      configured: true,
+      provider: dispatch.provider,
+      acknowledgementSent,
+      crmDelivered: crmResult.delivered,
+      submittedAt: prepared.data.submittedAt,
+      message: 'Thank you for contacting Karnexus. Your enquiry has been received.',
     });
   } catch (error: unknown) {
     console.error('Failed to send email:', error);
     res.status(500).json({
       success: false,
       configured: true,
-      error: 'An internal error occurred while dispatching the message. Please contact us directly at contact@karnexus.com.',
+      error:
+        'An internal error occurred while dispatching the message. Please contact us directly at contact@karnexus.com.',
       contactEmail: 'contact@karnexus.com',
     });
   }
-});
+}
 
-// Setup Vite middleware or static serving
+app.post('/api/leads', handleLeadSubmission);
+app.post('/api/enquire', handleLeadSubmission);
+
+// Handle oversized JSON payloads gracefully with HTTP 413
+app.use(
+  (
+    err: { status?: number; type?: string },
+    _req: Request,
+    res: Response,
+    next: express.NextFunction
+  ) => {
+    if (err && (err.type === 'entity.too.large' || err.status === 413)) {
+      res.status(413).json({
+        success: false,
+        error: 'Request payload exceeds the maximum allowed size (32 KB).',
+      });
+      return;
+    }
+    next(err);
+  }
+);
+
 async function startServer() {
   const isProduction = process.env.NODE_ENV === 'production';
 
@@ -353,7 +271,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Karnexus Software server running on http://0.0.0.0:${PORT}`);
+    console.log(`Karnexus server running on http://0.0.0.0:${PORT}`);
   });
 }
 

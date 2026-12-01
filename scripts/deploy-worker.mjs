@@ -11,9 +11,12 @@ const SECRET_KEYS = [
   'GMAIL_APP_PASSWORD',
   'SMTP_USER',
   'SMTP_PASS',
+  'TURNSTILE_SECRET_KEY',
+  'CRM_WEBHOOK_URL',
+  'CRM_WEBHOOK_SECRET',
 ];
 
-const VAR_KEYS = ['FROM_EMAIL', 'NOTIFICATION_EMAIL', 'ALLOWED_ORIGIN'];
+const VAR_KEYS = ['FROM_EMAIL', 'NOTIFICATION_EMAIL', 'ALLOWED_ORIGIN', 'CRM_PROVIDER'];
 
 const secrets = {};
 for (const key of SECRET_KEYS) {
@@ -24,7 +27,8 @@ for (const key of SECRET_KEYS) {
 }
 
 const extraArgs = process.argv.slice(2);
-const wranglerArgs = ['wrangler', 'deploy', ...extraArgs];
+const hasEnvFlag = extraArgs.some((arg) => arg === '-e' || arg === '--env' || arg.startsWith('--env='));
+const wranglerArgs = ['wrangler', 'deploy', ...(hasEnvFlag ? [] : ['--env=']), ...extraArgs];
 
 for (const key of VAR_KEYS) {
   const value = process.env[key]?.trim();

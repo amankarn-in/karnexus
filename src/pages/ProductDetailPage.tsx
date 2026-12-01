@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from '../context/RouterContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
+import { trackEvent } from '../utils/analytics';
 import { getProductBySlug, KARNEXUS_PRODUCTS } from '../config/products';
 import {
   ArrowLeft,
@@ -44,9 +46,22 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
     );
   }
 
-  const otherCrmProducts = KARNEXUS_PRODUCTS.filter(
+  const otherDetailedProducts = KARNEXUS_PRODUCTS.filter(
     (p) => p.hasDetailPage && p.slug !== product.slug
   );
+
+  const categoryLabelMap: Record<typeof product.category, string> = {
+    crm: 'Karnexus CRM Connector',
+    payments: 'Karnexus Payment Connector',
+    logistics: 'Karnexus Logistics Connector',
+    communication: 'Karnexus Communication Connector',
+  };
+  const categoryDescriptorMap: Record<typeof product.category, string> = {
+    crm: 'CRM-to-ERP',
+    payments: 'payment gateway and reconciliation',
+    logistics: 'courier and fulfillment',
+    communication: 'business communication',
+  };
 
   const supportLink = `/odoo-module-support?module=${encodeURIComponent(product.technicalName)}&version=18.0`;
   const demoLink = `/contact?service=${encodeURIComponent('Odoo System Integrations')}&product=${encodeURIComponent(product.name)}`;
@@ -56,19 +71,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
       {/* 1. Product Hero — Midnight Navy */}
       <section className="bg-[#101B2D] text-white border-b border-[#243551] py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition mb-8"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Karnexus Products</span>
-          </Link>
+          <Breadcrumbs variant="dark" className="mb-8" />
 
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
                 <span className="uppercase tracking-[0.14em] text-[#38B6A5]">
-                  Karnexus CRM Connector
+                  {categoryLabelMap[product.category]}
                 </span>
                 <span className="text-slate-600" aria-hidden="true">·</span>
                 <span className="text-slate-300">Status: {product.status}</span>
@@ -93,6 +102,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
                   href={demoLink}
+                  onClick={() =>
+                    trackEvent('product_demo_request', {
+                      product_slug: product.slug,
+                      source_page: `/products/${product.slug}`,
+                      cta_label: 'Request Demo / Early Access',
+                    })
+                  }
                   className="inline-flex items-center gap-2 rounded-lg bg-[#176B87] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D7F9F] whitespace-nowrap"
                 >
                   <span>Request Demo / Early Access</span>
@@ -395,8 +411,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                 Planning a {product.platformName} – Odoo Integration?
               </h2>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Request early access to this connector or discuss a tailored CRM-to-ERP integration
-                with Karnexus Engineering.
+                Request early access to this connector or discuss a tailored{' '}
+                {categoryDescriptorMap[product.category]} integration with Karnexus Engineering.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3.5">
@@ -416,23 +432,26 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
             </div>
           </div>
 
-          {otherCrmProducts.length > 0 && (
+          {otherDetailedProducts.length > 0 && (
             <div className="space-y-4">
               <div className="font-mono text-xs uppercase tracking-wider text-[#38B6A5]">
-                Explore Other CRM Connectors
+                Explore Other Odoo Connectors
               </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {otherCrmProducts.map((other) => (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {otherDetailedProducts.map((other) => (
                   <Link
                     key={other.slug}
                     href={`/products/${other.slug}`}
                     className="group rounded-xl border border-[#243551] bg-[#16243B] p-5 flex items-center justify-between gap-4 hover:border-[#38B6A5]/60 transition"
                   >
                     <div>
-                      <h3 className="font-display text-base font-bold text-white group-hover:text-[#38B6A5] transition">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                        {categoryLabelMap[other.category]}
+                      </div>
+                      <h3 className="mt-1 font-display text-base font-bold text-white group-hover:text-[#38B6A5] transition">
                         {other.name}
                       </h3>
-                      <p className="text-xs text-slate-400 mt-1">{other.tagline}</p>
+                      <p className="text-xs text-slate-400 mt-1 line-clamp-2">{other.tagline}</p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-[#38B6A5] shrink-0" />
                   </Link>

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from '../context/RouterContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { deliveryProcess, whyWorkWithUs } from '../config/site';
 import {
   ArrowRight,
@@ -11,6 +12,10 @@ import {
   Globe2,
   CheckCircle2,
 } from 'lucide-react';
+
+interface AboutPageProps {
+  initialSection?: 'approach' | 'principles';
+}
 
 const STAKEHOLDERS = [
   {
@@ -66,15 +71,31 @@ const ENGINEERING_PRINCIPLES = [
   },
 ];
 
-export const AboutPage: React.FC = () => {
+export const AboutPage: React.FC<AboutPageProps> = ({ initialSection }) => {
+  useEffect(() => {
+    if (!initialSection) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(initialSection);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [initialSection]);
+
   return (
     <div className="flex flex-col">
       {/* Dark Architectural Hero */}
       <section className="bg-[#101B2D] text-white border-b border-[#243551] py-16 lg:py-22">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs variant="dark" />
           <div className="max-w-3xl space-y-5">
             <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
-              About Karnexus
+              {initialSection === 'approach'
+                ? 'About Karnexus · Our Approach'
+                : initialSection === 'principles'
+                  ? 'About Karnexus · Engineering Principles'
+                  : 'About Karnexus'}
             </div>
 
             <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.1] text-balance">
@@ -86,6 +107,39 @@ export const AboutPage: React.FC = () => {
               Odoo development, custom software engineering, system integration, and commercial
               integration products.
             </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2 text-xs font-mono">
+              <Link
+                href="/about"
+                className={`rounded-md border px-3 py-1.5 transition whitespace-nowrap ${
+                  !initialSection
+                    ? 'border-[#38B6A5] bg-[#16243B] text-[#38B6A5]'
+                    : 'border-[#243551] text-slate-300 hover:border-slate-500 hover:text-white'
+                }`}
+              >
+                Company Overview
+              </Link>
+              <Link
+                href="/about/our-approach"
+                className={`rounded-md border px-3 py-1.5 transition whitespace-nowrap ${
+                  initialSection === 'approach'
+                    ? 'border-[#38B6A5] bg-[#16243B] text-[#38B6A5]'
+                    : 'border-[#243551] text-slate-300 hover:border-slate-500 hover:text-white'
+                }`}
+              >
+                Our Approach
+              </Link>
+              <Link
+                href="/about/engineering-principles"
+                className={`rounded-md border px-3 py-1.5 transition whitespace-nowrap ${
+                  initialSection === 'principles'
+                    ? 'border-[#38B6A5] bg-[#16243B] text-[#38B6A5]'
+                    : 'border-[#243551] text-slate-300 hover:border-slate-500 hover:text-white'
+                }`}
+              >
+                Engineering Principles
+              </Link>
+            </div>
           </div>
         </div>
       </section>

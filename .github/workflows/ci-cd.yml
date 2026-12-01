@@ -1,0 +1,92 @@
+name: Karnexus CI & Cloudflare Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: 'Cloudflare Worker environment to deploy after CI passes'
+        required: true
+        default: 'none'
+        type: choice
+        options:
+          - none
+          - staging
+          - production
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Test, Build & Worker Dry-Run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Run automated Vitest suite
+        run: npm test
+
+      - name: Build production SPA bundle
+        run: npm run build
+
+      - name: Validate Cloudflare Worker bundle (Production & Staging dry-run)
+        run: |
+          npx wrangler deploy --env="" --dry-run --outdir=.wrangler-prod-check
+          npx wrangler deploy --env staging --dry-run --outdir=.wrangler-staging-check
+          rm -rf .wrangler-prod-check .wrangler-staging-check
+
+  deploy:
+    name: Deploy to Cloudflare Workers
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_target != 'none'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build SPA bundle
+        run: npm run build
+
+      - name: Deploy Worker (${{ inputs.deploy_target }})
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          NOTIFICATION_EMAIL: ${{ secrets.NOTIFICATION_EMAIL }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          CRM_WEBHOOK_URL: ${{ secrets.CRM_WEBHOOK_URL }}
+          CRM_WEBHOOK_SECRET: ${{ secrets.CRM_WEBHOOK_SECRET }}
+          CRM_PROVIDER: ${{ secrets.CRM_PROVIDER }}
+        run: |
+          if [ "${{ inputs.deploy_target }}" = "staging" ]; then
+            node scripts/deploy-worker.mjs --env staging
+          else
+            node scripts/deploy-worker.mjs
+          fi

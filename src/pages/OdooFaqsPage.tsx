@@ -1,18 +1,14 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from '../context/RouterContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { comprehensiveOdooFaqs, siteConfig } from '../config/site';
 import {
   HelpCircle,
   Search,
   ChevronDown,
   ArrowRight,
-  Layers,
   Server,
-  Code2,
-  RefreshCw,
-  Cpu,
   Mail,
-  ShieldCheck,
 } from 'lucide-react';
 
 export const OdooFaqsPage: React.FC = () => {
@@ -21,36 +17,6 @@ export const OdooFaqsPage: React.FC = () => {
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({
     'editions-licensing-0': true,
   });
-
-  // Inject Schema.org FAQPage JSON-LD on mount
-  useEffect(() => {
-    const allQuestions = comprehensiveOdooFaqs.flatMap((cat) => cat.items);
-    const faqSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: allQuestions.map((q) => ({
-        '@type': 'Question',
-        name: q.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: q.answer,
-        },
-      })),
-    };
-
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = 'odoo-faq-schema';
-    script.text = JSON.stringify(faqSchema);
-    document.head.appendChild(script);
-
-    return () => {
-      const existing = document.getElementById('odoo-faq-schema');
-      if (existing) {
-        existing.remove();
-      }
-    };
-  }, []);
 
   const toggleItem = (key: string) => {
     setOpenItems((prev) => ({
@@ -73,7 +39,6 @@ export const OdooFaqsPage: React.FC = () => {
     setOpenItems({});
   };
 
-  // Filter items based on category and search query
   const filteredCategories = useMemo(() => {
     return comprehensiveOdooFaqs
       .filter((cat) => selectedCategory === 'all' || cat.id === selectedCategory)
@@ -102,37 +67,48 @@ export const OdooFaqsPage: React.FC = () => {
 
   return (
     <div className="flex flex-col">
-      {/* 1. Header */}
-      <section className="border-b border-slate-200 bg-linear-to-b from-white via-slate-50 to-slate-100/50 py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-900">
-              <HelpCircle className="h-3.5 w-3.5" />
-              <span>Odoo Knowledge Base</span>
+      {/* 1. Midnight Navy Architectural Hero */}
+      <section className="relative overflow-hidden bg-[#101B2D] text-white border-b border-[#243551] py-14 lg:py-20">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs variant="dark" />
+          <div className="max-w-3xl space-y-5">
+            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
+              <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Odoo Engineering Knowledge Base</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
               Frequently Asked Questions About Odoo
             </h1>
 
-            <p className="text-lg text-slate-600 leading-relaxed">
-              Transparent, technical answers to common questions about Odoo licensing, implementation timelines, custom module development, version migration, and cloud hosting.
+            <p className="text-base text-slate-300 leading-relaxed sm:text-lg">
+              Direct technical answers on Odoo licensing, implementation timelines, upgrade-safe
+              custom module development, database migrations, and Docker cloud hosting.
             </p>
 
-            <div className="pt-2 flex flex-wrap gap-4">
+            <div className="pt-2 flex flex-wrap gap-3.5">
               <Link
                 href="/odoo-editions-and-hosting"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow hover:bg-slate-800 transition"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#176B87] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1D7F9F] transition"
               >
-                <Server className="h-4 w-4 text-teal-400" />
-                <span>View Editions & Hosting Guide</span>
+                <Server className="h-4 w-4" aria-hidden="true" />
+                <span>Editions, Hosting &amp; TCO Guide</span>
               </Link>
               <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                href="/project-enquiry?category=Odoo%20Development"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#2C4162] bg-[#16243B] px-5 py-3 text-sm font-semibold text-slate-100 hover:border-[#38B6A5] hover:text-white transition"
               >
-                <Mail className="h-4 w-4 text-indigo-600" />
-                <span>Ask a Specific Question</span>
+                <Mail className="h-4 w-4 text-[#38B6A5]" aria-hidden="true" />
+                <span>Ask a Technical Question</span>
               </Link>
             </div>
           </div>
@@ -145,19 +121,23 @@ export const OdooFaqsPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative max-w-md w-full">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
+                aria-hidden="true"
+              />
               <input
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search questions (e.g. migration, accounting, studio, backup)..."
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-4 py-2 text-xs text-slate-900 transition placeholder:text-slate-400 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                aria-label="Search Odoo FAQs"
+                placeholder="Search licensing, migration, accounting, Studio, Docker..."
+                className="w-full rounded-lg border border-slate-300 bg-[#F4F7FA] pl-10 pr-14 py-2 text-xs text-[#101B2D] transition placeholder:text-slate-400 focus:bg-white focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#176B87] hover:text-[#101B2D]"
                 >
                   Clear
                 </button>
@@ -165,36 +145,42 @@ export const OdooFaqsPage: React.FC = () => {
             </div>
 
             {/* Expand / Collapse Controls */}
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-              <span>{totalQuestionsFound} answers found</span>
-              <span className="text-slate-300">&bull;</span>
+            <div className="flex items-center gap-3 text-xs font-medium text-slate-500">
+              <span className="font-mono tabular-nums text-[#101B2D]">
+                {totalQuestionsFound} answers found
+              </span>
+              <span aria-hidden="true" className="text-slate-300">
+                |
+              </span>
               <button
                 type="button"
                 onClick={expandAll}
-                className="text-indigo-600 hover:text-indigo-800 underline underline-offset-2"
+                className="font-semibold text-[#176B87] hover:text-[#101B2D] underline underline-offset-2"
               >
                 Expand all
               </button>
-              <span className="text-slate-300">&bull;</span>
+              <span aria-hidden="true" className="text-slate-300">
+                |
+              </span>
               <button
                 type="button"
                 onClick={collapseAll}
-                className="text-slate-600 hover:text-slate-800 underline underline-offset-2"
+                className="font-semibold text-slate-600 hover:text-[#101B2D] underline underline-offset-2"
               >
                 Collapse all
               </button>
             </div>
           </div>
 
-          {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+          {/* Category Filter Strip */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                 selectedCategory === 'all'
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'border-[#101B2D] bg-[#101B2D] text-white'
+                  : 'border-slate-200 bg-[#F4F7FA] text-slate-700 hover:border-slate-300 hover:bg-white'
               }`}
             >
               All Topics ({comprehensiveOdooFaqs.reduce((a, c) => a + c.items.length, 0)})
@@ -204,10 +190,10 @@ export const OdooFaqsPage: React.FC = () => {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   selectedCategory === cat.id
-                    ? 'bg-slate-900 text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'border-[#101B2D] bg-[#101B2D] text-white'
+                    : 'border-slate-200 bg-[#F4F7FA] text-slate-700 hover:border-slate-300 hover:bg-white'
                 }`}
               >
                 {cat.category} ({cat.items.length})
@@ -218,14 +204,18 @@ export const OdooFaqsPage: React.FC = () => {
       </section>
 
       {/* 3. FAQ Content Accordions */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-[#F4F7FA]">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
           {filteredCategories.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center space-y-3">
-              <HelpCircle className="h-10 w-10 text-slate-300 mx-auto" />
-              <h3 className="text-lg font-bold text-slate-900">No matching questions found</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                We couldn't find an answer matching "{searchQuery}". Try searching for terms like "migration", "accounting", "hosting", or "pricing".
+            <div className="rounded-xl border border-slate-200 bg-white p-12 text-center space-y-4">
+              <HelpCircle className="h-10 w-10 text-slate-300 mx-auto" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold text-[#101B2D]">
+                No matching questions found
+              </h2>
+              <p className="text-sm text-slate-600 max-w-md mx-auto">
+                We couldn&apos;t find an answer matching &ldquo;{searchQuery}&rdquo;. Try terms like
+                &ldquo;migration&rdquo;, &ldquo;accounting&rdquo;, &ldquo;hosting&rdquo;, or
+                &ldquo;pricing&rdquo;.
               </p>
               <button
                 type="button"
@@ -233,17 +223,20 @@ export const OdooFaqsPage: React.FC = () => {
                   setSearchQuery('');
                   setSelectedCategory('all');
                 }}
-                className="inline-flex rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
+                className="inline-flex rounded-lg bg-[#101B2D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#176B87] transition"
               >
                 Reset Search Filters
               </button>
             </div>
           ) : (
-            filteredCategories.map((catGroup) => (
+            filteredCategories.map((catGroup, groupIdx) => (
               <div key={catGroup.id} className="space-y-4">
-                <div className="border-b border-slate-200 pb-2">
-                  <h2 className="text-xl font-extrabold text-slate-950 flex items-center gap-2">
-                    <span>{catGroup.category}</span>
+                <div className="border-b border-slate-200 pb-3">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#176B87]">
+                    Topic 0{groupIdx + 1}
+                  </div>
+                  <h2 className="font-display text-xl font-bold text-[#101B2D] mt-1">
+                    {catGroup.category}
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">{catGroup.description}</p>
                 </div>
@@ -261,21 +254,22 @@ export const OdooFaqsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleItem(key)}
-                          className="flex w-full items-start justify-between p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                          className="flex w-full items-start justify-between p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#176B87]"
                           aria-expanded={isOpen}
                         >
-                          <span className="text-sm font-bold text-slate-900 pr-4 leading-snug">
+                          <span className="text-sm font-bold text-[#101B2D] pr-4 leading-snug">
                             {item.question}
                           </span>
                           <ChevronDown
+                            aria-hidden="true"
                             className={`h-4 w-4 text-slate-400 shrink-0 mt-0.5 transition-transform ${
-                              isOpen ? 'rotate-180 text-indigo-600' : ''
+                              isOpen ? 'rotate-180 text-[#176B87]' : ''
                             }`}
                           />
                         </button>
 
                         {isOpen && (
-                          <div className="px-5 pb-5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/30">
+                          <div className="px-5 pb-5 pt-3 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-[#F4F7FA]/50">
                             {item.answer}
                           </div>
                         )}
@@ -290,31 +284,33 @@ export const OdooFaqsPage: React.FC = () => {
       </section>
 
       {/* 4. Still Have Questions CTA */}
-      <section className="py-16 bg-white border-t border-slate-200">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-slate-200 bg-linear-to-br from-indigo-50/60 via-white to-purple-50/40 p-8 sm:p-12 text-center max-w-3xl mx-auto space-y-4">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              Have a question specific to your software setup?
-            </h2>
-            <p className="text-xs text-slate-600 leading-relaxed max-w-xl mx-auto">
-              Send your current operational pain point or technical requirement directly to the Karnexus engineering team for an honest architectural evaluation.
-            </p>
-            <div className="pt-2 flex flex-wrap justify-center gap-4">
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-xs font-semibold text-white shadow hover:bg-slate-800 transition"
-              >
-                <span>Ask Your Technical Question</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a
-                href={`mailto:${siteConfig.contact.email}?subject=Odoo%20Technical%20Question`}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-              >
-                <Mail className="h-4 w-4 text-indigo-600" />
-                <span>{siteConfig.contact.email}</span>
-              </a>
-            </div>
+      <section className="py-16 bg-[#101B2D] text-white border-t border-[#243551]">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
+            Direct Engineering Consultation
+          </div>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Have a question specific to your Odoo architecture?
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
+            Share your current Odoo version, custom module footprint, or integration bottleneck with
+            the Karnexus engineering team for an honest technical evaluation.
+          </p>
+          <div className="pt-2 flex flex-wrap justify-center gap-3.5">
+            <Link
+              href="/project-enquiry?category=Odoo%20Development"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#176B87] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1D7F9F] transition"
+            >
+              <span>Ask Your Technical Question</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <a
+              href={`mailto:${siteConfig.contact.email}?subject=Odoo%20Technical%20Question`}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#2C4162] bg-[#16243B] px-5 py-3 text-sm font-semibold text-slate-100 hover:border-[#38B6A5] hover:text-white transition"
+            >
+              <Mail className="h-4 w-4 text-[#38B6A5]" aria-hidden="true" />
+              <span>{siteConfig.contact.email}</span>
+            </a>
           </div>
         </div>
       </section>

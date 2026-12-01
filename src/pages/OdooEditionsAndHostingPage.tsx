@@ -1,25 +1,21 @@
 import React, { useState } from 'react';
 import { Link } from '../context/RouterContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
+import { ErpTcoCalculator } from '../components/ErpTcoCalculator';
 import {
   odooEditionsComparison,
   odooHostingOptions,
-  siteConfig,
 } from '../config/site';
 import {
   Server,
   Layers,
   CheckCircle2,
-  XCircle,
   ArrowRight,
   ShieldCheck,
   AlertTriangle,
   HelpCircle,
-  Cpu,
-  Database,
-  Cloud,
-  Terminal,
-  FileCheck,
-  DollarSign,
+  Calculator,
+  Compass,
 } from 'lucide-react';
 
 export const OdooEditionsAndHostingPage: React.FC = () => {
@@ -48,175 +44,235 @@ export const OdooEditionsAndHostingPage: React.FC = () => {
 
   return (
     <div className="flex flex-col">
-      {/* 1. Page Header */}
-      <section className="border-b border-slate-200 bg-linear-to-b from-white via-slate-50 to-slate-100/50 py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">
-              <Server className="h-3.5 w-3.5 text-teal-700" />
+      {/* 1. Midnight Navy Architectural Hero */}
+      <section className="relative overflow-hidden bg-[#101B2D] text-white border-b border-[#243551] py-14 lg:py-20">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs variant="dark" />
+          <div className="max-w-3xl space-y-5">
+            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
+              <Server className="h-4 w-4" aria-hidden="true" />
               <span>Architectural Decision Guide</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-              Odoo Editions & Hosting Architecture Guide
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
+              Odoo Editions, Hosting Architecture &amp; 3-Year TCO Guide
             </h1>
 
-            <p className="text-lg text-slate-600 leading-relaxed">
-              An independent, unbiased technical comparison between <strong>Odoo Community</strong> and <strong>Odoo Enterprise</strong>, alongside the 4 primary deployment options: Odoo Online, Odoo.sh, Self-Hosted Docker VPS, and On-Premise.
+            <p className="text-base text-slate-300 leading-relaxed sm:text-lg">
+              An independent, vendor-agnostic comparison of{' '}
+              <strong className="font-semibold text-white">Odoo Community</strong>,{' '}
+              <strong className="font-semibold text-white">Odoo Enterprise</strong>, and{' '}
+              <strong className="font-semibold text-white">Custom Modular ERP</strong>—paired with
+              a 3-year ownership calculator and the four primary hosting models.
             </p>
 
-            <div className="pt-2 flex flex-wrap gap-4">
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow hover:bg-slate-800 transition"
+            <div className="pt-2 flex flex-wrap gap-3.5">
+              <a
+                href="#tco-calculator"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#176B87] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1D7F9F]"
               >
-                <span>Get a Hosting & Edition Recommendation</span>
-                <ArrowRight className="h-4 w-4" />
+                <Calculator className="h-4 w-4" aria-hidden="true" />
+                <span>Launch 3-Year TCO Calculator</span>
+              </a>
+              <Link
+                href="/project-enquiry?category=Odoo%20Development"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#2C4162] bg-[#16243B] px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-[#38B6A5] hover:text-white"
+              >
+                <span>Get an Edition &amp; Hosting Recommendation</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/odoo-faqs"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#2C4162] px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white"
               >
-                <HelpCircle className="h-4 w-4 text-indigo-600" />
-                <span>Read Odoo FAQs</span>
+                <HelpCircle className="h-4 w-4 text-[#38B6A5]" aria-hidden="true" />
+                <span>Odoo FAQs</span>
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Executive Summary Cards: Community vs Enterprise */}
-      <section className="py-16 bg-white border-b border-slate-200">
+      {/* Sticky Section Jump Bar */}
+      <nav
+        aria-label="Guide sections"
+        className="sticky top-[65px] z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md py-3 shadow-2xs"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-              Part 1: The Editions
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 shrink-0 mr-2">
+              Sections:
             </span>
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+            {[
+              { href: '#editions-matrix', label: '01 · Editions Matrix' },
+              { href: '#tco-calculator', label: '02 · 3-Year TCO Calculator' },
+              { href: '#hosting-models', label: '03 · 4 Hosting Models' },
+              { href: '#decision-matrix', label: '04 · Decision Rubric' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="shrink-0 rounded-lg border border-slate-200 bg-[#F4F7FA] px-3 py-1.5 text-xs font-semibold text-[#101B2D] transition hover:border-[#176B87] hover:bg-[#176B87]/[0.06] hover:text-[#176B87]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </nav>
+
+      {/* 2. Part 1: Executive Summary & Feature Matrix (Community vs Enterprise) */}
+      <section id="editions-matrix" className="scroll-mt-28 py-16 bg-white border-b border-slate-200">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-3 mb-12">
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#176B87]">
+              Part 01 · The Editions
+            </div>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#101B2D] sm:text-4xl">
               Odoo Community vs. Odoo Enterprise
             </h2>
-            <p className="text-slate-600 text-sm">
-              Both editions share the exact same PostgreSQL database architecture and Python ORM base. The difference lies in proprietary modules, license contracts, and hosting versatility.
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Both editions share the exact same PostgreSQL database architecture and Python ORM
+              core. The practical difference lies in proprietary modules, per-user license
+              contracts, and hosting versatility.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             {/* Odoo Community Summary Card */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 flex flex-col justify-between">
+            <div className="rounded-xl border border-slate-200 bg-[#F4F7FA] p-8 flex flex-col justify-between">
               <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-teal-400">
-                    <Layers className="h-6 w-6" />
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#101B2D] text-[#38B6A5]">
+                    <Layers className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800 border border-teal-200">
-                    100% Free Open Source
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#176B87]">
+                    LGPLv3 · Zero License Fee
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-bold text-slate-950">Odoo Community</h3>
+                  <h3 className="font-display text-2xl font-bold text-[#101B2D]">Odoo Community</h3>
                   <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    The core open-source engine released under the LGPLv3 license. Zero software licensing fees, full source code sovereignty, and no per-user monthly bills.
+                    The core open-source engine released under the LGPLv3 license. Zero software
+                    licensing fees, full source code sovereignty, and no per-user monthly bills.
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
-                    Key Strengths:
+                <div className="space-y-3 pt-1">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
+                    Key Strengths
                   </span>
-                  <ul className="space-y-2 text-xs text-slate-700">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <ul className="space-y-2.5 text-sm text-slate-700">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
                       <span>Zero recurring license fees regardless of company headcount</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
                       <span>Unlimited custom Python module development on your own VPS</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
                       <span>Complete database access with zero vendor lock-in</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>Supported by massive Odoo Community Association (OCA) ecosystem</span>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
+                      <span>Supported by the Odoo Community Association (OCA) ecosystem</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-900">
-                  <strong className="block font-semibold mb-0.5">Trade-offs to consider:</strong>
-                  Lacks native dynamic accounting reports (requires community addons), no Studio drag-and-drop tool, and no official mobile native apps (uses mobile web/PWA instead).
+                <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-950 leading-relaxed">
+                  <strong className="block font-semibold mb-1">Trade-offs to consider:</strong>
+                  Lacks native dynamic accounting reports (requires OCA or custom addons), no Studio
+                  drag-and-drop builder, and no official mobile native apps (uses responsive web /
+                  PWA instead).
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-200">
+              <div className="mt-8 pt-5 border-t border-slate-200">
                 <Link
-                  href="/contact?service=Odoo%20Implementation"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-900"
+                  href="/project-enquiry?service=Odoo%20Implementation"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176B87] hover:text-[#101B2D] transition"
                 >
                   <span>Consult on Odoo Community Deployment</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
 
             {/* Odoo Enterprise Summary Card */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 flex flex-col justify-between">
+            <div className="rounded-xl border border-slate-200 bg-[#F4F7FA] p-8 flex flex-col justify-between">
               <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white">
-                    <ShieldCheck className="h-6 w-6" />
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#176B87] text-white">
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 border border-indigo-200">
-                    Commercial Subscription
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
+                    Commercial Per-User License
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-bold text-slate-950">Odoo Enterprise</h3>
+                  <h3 className="font-display text-2xl font-bold text-[#101B2D]">
+                    Odoo Enterprise
+                  </h3>
                   <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    The commercial edition layered on top of Community. Adds proprietary financial modules, automated bank feeds, barcode workflows, and native iOS/Android apps.
+                    The commercial edition layered on top of Community. Adds proprietary financial
+                    modules, automated bank feeds, barcode workflows, and native iOS/Android apps.
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
-                    Key Strengths:
+                <div className="space-y-3 pt-1">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
+                    Key Strengths
                   </span>
-                  <ul className="space-y-2 text-xs text-slate-700">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>Full automated accounting reports, dynamic P&L, and bank synchronization</span>
+                  <ul className="space-y-2.5 text-sm text-slate-700">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
+                      <span>Full automated accounting reports, dynamic P&amp;L, and bank sync</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>Odoo Studio for quick visual field additions and view modifications</span>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
+                      <span>Odoo Studio for visual field additions and view adjustments</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
                       <span>Official native mobile apps for iOS and Android</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
                       <span>Standard core database upgrade scripts provided by Odoo S.A.</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-xs text-rose-900">
-                  <strong className="block font-semibold mb-0.5">Trade-offs to consider:</strong>
-                  Requires recurring annual per-user license fees. Custom modules still require manual developer migration between major versions.
+                <div className="rounded-lg border border-slate-300 bg-white p-4 text-xs text-slate-700 leading-relaxed">
+                  <strong className="block font-semibold text-[#101B2D] mb-1">
+                    Trade-offs to consider:
+                  </strong>
+                  Requires recurring annual per-user license fees that scale linearly with headcount.
+                  Custom modules still require developer migration between major Odoo releases.
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-200">
+              <div className="mt-8 pt-5 border-t border-slate-200">
                 <Link
-                  href="/contact?service=Odoo%20Implementation"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-900"
+                  href="/project-enquiry?service=Odoo%20Implementation"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176B87] hover:text-[#101B2D] transition"
                 >
                   <span>Consult on Odoo Enterprise Implementation</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -224,27 +280,27 @@ export const OdooEditionsAndHostingPage: React.FC = () => {
 
           {/* Side-by-Side Detailed Feature Matrix */}
           <div className="mt-16">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
-                <h3 className="text-xl font-bold text-slate-950">
+                <h3 className="font-display text-xl font-bold text-[#101B2D]">
                   Feature-by-Feature Comparison Matrix
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 mt-1">
                   Filter by functional category to analyze specific operational requirements.
                 </p>
               </div>
 
-              {/* Category Filter Pills */}
+              {/* Category Filter Controls */}
               <div className="flex flex-wrap gap-1.5">
                 {categories.map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setFilterCategory(cat)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition ${
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold capitalize transition ${
                       filterCategory === cat
-                        ? 'bg-slate-900 text-white font-semibold'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'border-[#101B2D] bg-[#101B2D] text-white'
+                        : 'border-slate-200 bg-[#F4F7FA] text-slate-700 hover:border-slate-300 hover:bg-white'
                     }`}
                   >
                     {cat}
@@ -253,34 +309,31 @@ export const OdooEditionsAndHostingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Table */}
             <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xs">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100 text-slate-900 uppercase font-bold tracking-wider border-b border-slate-200">
+                <thead className="bg-[#101B2D] text-white uppercase font-mono tracking-wider border-b border-[#243551]">
                   <tr>
                     <th className="p-4 w-1/4">Functional Capability</th>
-                    <th className="p-4 w-1/3 bg-slate-100/80">Odoo Community</th>
-                    <th className="p-4 w-1/3 bg-indigo-50/50 text-indigo-950">Odoo Enterprise</th>
+                    <th className="p-4 w-1/3">Odoo Community</th>
+                    <th className="p-4 w-1/3 bg-[#16243B]">Odoo Enterprise</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 bg-white">
                   {filteredFeatures.map((item) => (
-                    <tr key={item.feature} className="hover:bg-slate-50/80 transition">
-                      <td className="p-4 font-semibold text-slate-900 align-top">
+                    <tr key={item.feature} className="hover:bg-[#F4F7FA]/70 transition">
+                      <td className="p-4 font-semibold text-[#101B2D] align-top">
                         <div>{item.feature}</div>
                         <span className="text-[10px] text-slate-400 uppercase font-mono mt-0.5 block">
                           {item.category}
                         </span>
                       </td>
-                      <td className="p-4 text-slate-700 align-top bg-slate-50/40">
+                      <td className="p-4 text-slate-700 align-top bg-[#F4F7FA]/40">
                         <div className="font-medium">{item.community}</div>
                       </td>
-                      <td className="p-4 text-slate-900 align-top bg-indigo-50/20 font-medium">
+                      <td className="p-4 text-[#101B2D] align-top bg-[#176B87]/[0.03] font-medium">
                         <div>{item.enterprise}</div>
                         {item.notes && (
-                          <div className="text-[11px] text-slate-500 mt-1 italic">
-                            {item.notes}
-                          </div>
+                          <div className="text-[11px] text-slate-500 mt-1">{item.notes}</div>
                         )}
                       </td>
                     </tr>
@@ -292,102 +345,153 @@ export const OdooEditionsAndHostingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Part 2: Hosting Options Deep Dive */}
-      <section className="py-16 bg-slate-50 border-b border-slate-200">
+      {/* 3. Part 2: Interactive 3-Year TCO & Hosting Calculator */}
+      <section
+        id="tco-calculator"
+        className="scroll-mt-28 py-16 lg:py-20 bg-[#F4F7FA] border-b border-slate-200"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-600">
-              Part 2: Hosting & Infrastructure
-            </span>
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <div className="max-w-3xl space-y-3 mb-10">
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#176B87]">
+              Part 02 · Financial Ownership Comparison
+            </div>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#101B2D] sm:text-4xl">
+              3-Year Odoo vs. Custom ERP TCO Calculator
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Adjust your active operational headcount, 3-year team growth, customization depth, and
+              hosting model to evaluate how per-seat Enterprise licensing compares against
+              self-hosted Odoo Community and a 100%-owned Custom Modular ERP.
+            </p>
+          </div>
+
+          <ErpTcoCalculator />
+        </div>
+      </section>
+
+      {/* 4. Part 3: The 4 Odoo Hosting Deployment Models */}
+      <section id="hosting-models" className="scroll-mt-28 py-16 bg-white border-b border-slate-200">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-3 mb-10">
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#176B87]">
+              Part 03 · Hosting &amp; Infrastructure
+            </div>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#101B2D] sm:text-4xl">
               The 4 Odoo Hosting Deployment Models
             </h2>
-            <p className="text-slate-600 text-sm">
-              Your choice of hosting directly dictates whether you can develop custom Python modules, access server logs, connect external background services, and control your monthly operational overhead.
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Your hosting posture directly dictates whether you can deploy custom Python modules,
+              inspect server logs, run background integration workers, and control recurring
+              infrastructure costs.
             </p>
           </div>
 
           {/* Interactive Hosting Tabs */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 max-w-4xl mx-auto mb-10">
-            {odooHostingOptions.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSelectedHostingTab(opt.id)}
-                className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition ${
-                  selectedHostingTab === opt.id
-                    ? 'border-indigo-600 bg-white text-slate-900 shadow-sm ring-2 ring-indigo-500/20 font-bold'
-                    : 'border-slate-200 bg-white/70 text-slate-600 hover:bg-white hover:text-slate-900'
-                }`}
-              >
-                <span className="text-xs font-semibold uppercase text-slate-400">
-                  {opt.type}
-                </span>
-                <span className="text-sm font-bold mt-1">{opt.title}</span>
-              </button>
-            ))}
+          <div
+            role="tablist"
+            aria-label="Odoo hosting deployment models"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-8"
+          >
+            {odooHostingOptions.map((opt) => {
+              const active = selectedHostingTab === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedHostingTab(opt.id)}
+                  className={`flex flex-col items-start justify-center rounded-xl border p-4 text-left transition ${
+                    active
+                      ? 'border-[#101B2D] bg-[#101B2D] text-white shadow-xs'
+                      : 'border-slate-200 bg-[#F4F7FA] text-slate-700 hover:border-[#176B87] hover:bg-white'
+                  }`}
+                >
+                  <span
+                    className={`font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                      active ? 'text-[#38B6A5]' : 'text-slate-500'
+                    }`}
+                  >
+                    {opt.type}
+                  </span>
+                  <span
+                    className={`font-display text-sm font-bold mt-1 ${
+                      active ? 'text-white' : 'text-[#101B2D]'
+                    }`}
+                  >
+                    {opt.title}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Active Hosting Details Showcase */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs lg:p-10 max-w-5xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-8">
+          <div className="rounded-xl border border-slate-200 bg-[#F4F7FA] p-6 sm:p-8 lg:p-10">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 pb-6 mb-8">
               <div>
-                <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#176B87]">
                   {activeHosting.type} Deployment
-                </span>
-                <h3 className="text-2xl font-bold text-slate-950 mt-2">
+                </div>
+                <h3 className="font-display text-2xl font-bold text-[#101B2D] mt-1.5">
                   {activeHosting.title}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">{activeHosting.subtitle}</p>
+                <p className="text-sm text-slate-600 mt-1">{activeHosting.subtitle}</p>
               </div>
 
-              <div className="flex flex-wrap gap-2 text-xs">
-                <div className="rounded-lg bg-slate-100 px-3 py-1.5 font-medium text-slate-700">
-                  <strong>Custom Modules:</strong>{' '}
-                  {activeHosting.customModuleSupport ? (
-                    <span className="text-emerald-700 font-bold">Allowed</span>
-                  ) : (
-                    <span className="text-rose-700 font-bold">Not Allowed</span>
-                  )}
+              <div className="flex flex-wrap gap-2.5 text-xs">
+                <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-medium text-slate-700">
+                  <span className="text-slate-500">Custom Modules: </span>
+                  <strong
+                    className={
+                      activeHosting.customModuleSupport ? 'text-[#176B87]' : 'text-amber-700'
+                    }
+                  >
+                    {activeHosting.customModuleSupport ? 'Supported' : 'Restricted'}
+                  </strong>
                 </div>
-                <div className="rounded-lg bg-slate-100 px-3 py-1.5 font-medium text-slate-700">
-                  <strong>SSH / Root:</strong>{' '}
-                  {activeHosting.sshAccess ? (
-                    <span className="text-emerald-700 font-bold">Yes</span>
-                  ) : (
-                    <span className="text-rose-700 font-bold">No</span>
-                  )}
+                <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-medium text-slate-700">
+                  <span className="text-slate-500">SSH / Root: </span>
+                  <strong className={activeHosting.sshAccess ? 'text-[#176B87]' : 'text-amber-700'}>
+                    {activeHosting.sshAccess ? 'Full Access' : 'Not Available'}
+                  </strong>
                 </div>
               </div>
             </div>
 
             {/* Pros and Cons Grid */}
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/30 p-6 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3.5">
+                <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#176B87] flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>Key Advantages</span>
                 </h4>
-                <ul className="space-y-2 text-xs text-slate-700">
+                <ul className="space-y-2.5 text-sm text-slate-700">
                   {activeHosting.pros.map((p) => (
-                    <li key={p} className="flex items-start gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
-                      <span>{p}</span>
+                    <li key={p} className="flex items-start gap-2.5">
+                      <CheckCircle2
+                        className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-snug">{p}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-rose-100 bg-rose-50/30 p-6 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
-                  <AlertTriangle className="h-4 w-4 text-rose-600" />
-                  <span>Limitations & Caveats</span>
+              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3.5">
+                <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-amber-800 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                  <span>Limitations &amp; Caveats</span>
                 </h4>
-                <ul className="space-y-2 text-xs text-slate-700">
+                <ul className="space-y-2.5 text-sm text-slate-700">
                   {activeHosting.cons.map((c) => (
-                    <li key={c} className="flex items-start gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-rose-600 shrink-0 mt-1.5" />
-                      <span>{c}</span>
+                    <li key={c} className="flex items-start gap-2.5">
+                      <AlertTriangle
+                        className="h-4 w-4 text-amber-600 shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-snug">{c}</span>
                     </li>
                   ))}
                 </ul>
@@ -395,99 +499,113 @@ export const OdooEditionsAndHostingPage: React.FC = () => {
             </div>
 
             {/* Ideal for & Karnexus role */}
-            <div className="mt-8 space-y-4 pt-6 border-t border-slate-100 text-xs">
-              <div>
-                <strong className="text-slate-900 block font-semibold mb-1 uppercase tracking-wider text-[11px]">
-                  Ideal Use Case:
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 pt-6 border-t border-slate-200 text-sm">
+              <div className="rounded-xl border border-slate-200 bg-white p-5">
+                <strong className="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500 block mb-1.5">
+                  Ideal Use Case
                 </strong>
-                <p className="text-slate-600 leading-relaxed">{activeHosting.idealFor}</p>
+                <p className="text-slate-700 leading-relaxed">{activeHosting.idealFor}</p>
               </div>
 
-              <div className="rounded-xl bg-slate-50 p-4 border border-slate-200">
-                <strong className="text-indigo-950 block font-semibold mb-1 uppercase tracking-wider text-[11px]">
-                  How Karnexus Software Delivers This:
+              <div className="rounded-xl border border-[#176B87]/25 bg-[#176B87]/[0.05] p-5">
+                <strong className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#176B87] block mb-1.5">
+                  How Karnexus Delivers This
                 </strong>
-                <p className="text-slate-700 leading-relaxed">{activeHosting.karnexusRole}</p>
+                <p className="text-[#101B2D] leading-relaxed">{activeHosting.karnexusRole}</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Practical Decision Matrix */}
-      <section className="py-16 bg-white border-b border-slate-200">
+      {/* 5. Practical Decision Matrix */}
+      <section
+        id="decision-matrix"
+        className="scroll-mt-28 py-16 bg-[#F4F7FA] border-b border-slate-200"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-              Guidance
-            </span>
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-950">
-              Which Combination Is Right for You?
+          <div className="max-w-3xl space-y-3 mb-10">
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#176B87]">
+              Part 04 · Selection Rubric
+            </div>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#101B2D]">
+              Which Combination Fits Your Organization?
             </h2>
-            <p className="text-slate-600 text-sm">
-              Use this simple decision rubric based on your team size, customization needs, and budget.
+            <p className="text-slate-600 text-sm sm:text-base">
+              Match your team size, customization depth, and compliance posture to a proven
+              deployment pattern.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 space-y-3">
-              <span className="text-xs font-bold text-teal-700 uppercase">Scenario A</span>
-              <h3 className="text-base font-bold text-slate-900">
-                Growing Business / Cost-Conscious
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                You want a powerful ERP without committing to thousands in annual per-user software license fees.
-              </p>
-              <div className="rounded-lg bg-white p-3 border border-slate-200 text-xs font-medium text-slate-800">
-                <strong>Recommended:</strong> Odoo Community on a Dockerized Cloud VPS (AWS / Hetzner).
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {[
+              {
+                index: 'SCENARIO 01',
+                title: 'Growing Business / License-Conscious',
+                body: 'You need core ERP capabilities without committing to escalating annual per-user software licensing as operations grow.',
+                recommendation: 'Odoo Community on a Dockerized Cloud VPS (AWS / Hetzner).',
+              },
+              {
+                index: 'SCENARIO 02',
+                title: 'Standard Flows / Zero Code',
+                body: 'You want out-of-the-box Enterprise accounting and have no requirement for custom Python addons or external worker queues.',
+                recommendation: 'Odoo Enterprise on Odoo Online (SaaS) or Odoo.sh.',
+              },
+              {
+                index: 'SCENARIO 03',
+                title: 'High Customization / APIs / Scale',
+                body: 'You run unique approval ladders, CRM & payment connectors, high order velocity, and require dedicated PostgreSQL tuning.',
+                recommendation:
+                  'Dedicated Docker VPS Odoo (Community/Enterprise) or a Custom Modular ERP.',
+              },
+            ].map((item) => (
+              <div
+                key={item.index}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 space-y-4"
+              >
+                <div className="space-y-2.5">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#176B87]">
+                    {item.index}
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-[#101B2D]">{item.title}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{item.body}</p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-[#F4F7FA] p-3.5 text-xs text-slate-700 leading-relaxed">
+                  <strong className="text-[#101B2D]">Recommended:</strong> {item.recommendation}
+                </div>
               </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 space-y-3">
-              <span className="text-xs font-bold text-indigo-700 uppercase">Scenario B</span>
-              <h3 className="text-base font-bold text-slate-900">
-                Standard Flows / Zero Code
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                You need out-of-the-box accounting and have no need for custom Python addons or external server scripts.
-              </p>
-              <div className="rounded-lg bg-white p-3 border border-slate-200 text-xs font-medium text-slate-800">
-                <strong>Recommended:</strong> Odoo Enterprise on Odoo Online (SaaS).
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 space-y-3">
-              <span className="text-xs font-bold text-purple-700 uppercase">Scenario C</span>
-              <h3 className="text-base font-bold text-slate-900">
-                High Customization / APIs / Scale
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                You have unique approval chains, Shopify connectors, high order velocity, and require dedicated Postgres indexing.
-              </p>
-              <div className="rounded-lg bg-white p-3 border border-slate-200 text-xs font-medium text-slate-800">
-                <strong>Recommended:</strong> Odoo (Community or Enterprise) on a Dedicated Docker VPS managed by Karnexus.
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 5. CTA Section */}
-      <section className="py-16 bg-slate-900 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-6">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl text-white">
-            Unsure which edition or server setup fits your budget?
+      {/* 6. Midnight Navy CTA Band */}
+      <section className="py-16 bg-[#101B2D] text-white">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
+            Vendor-Agnostic Architecture Review
+          </div>
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl text-white">
+            Unsure which edition or server posture fits your roadmap?
           </h2>
-          <p className="text-sm text-slate-400 leading-relaxed">
-            We review your operational workflows, user count, and third-party integrations to provide an honest, vendor-agnostic infrastructure roadmap.
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
+            We review your operational workflows, user growth, and third-party integrations to
+            deliver an honest infrastructure and licensing recommendation.
           </p>
-          <div className="pt-2 flex flex-wrap justify-center gap-4">
+          <div className="pt-2 flex flex-wrap justify-center gap-3.5">
             <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-400 transition"
+              href="/project-enquiry?category=Odoo%20Development"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#176B87] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1D7F9F] transition"
             >
               <span>Discuss Your Infrastructure</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/scope-estimator"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#2C4162] bg-[#16243B] px-5 py-3 text-sm font-semibold text-slate-100 hover:border-[#38B6A5] hover:text-white transition"
+            >
+              <Compass className="h-4 w-4 text-[#38B6A5]" aria-hidden="true" />
+              <span>Try Scope Estimator</span>
             </Link>
           </div>
         </div>

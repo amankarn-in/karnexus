@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useRouter } from '../context/RouterContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import {
   PRODUCT_CATEGORIES,
   KARNEXUS_PRODUCTS,
@@ -9,17 +10,27 @@ import { ArrowRight, CheckCircle2, LifeBuoy, Layers, ShieldCheck } from 'lucide-
 
 type FilterId = 'all' | ProductCategoryId;
 
-export const ProductsPage: React.FC = () => {
+interface ProductsPageProps {
+  odooConnectorsView?: boolean;
+}
+
+export const ProductsPage: React.FC<ProductsPageProps> = ({ odooConnectorsView = false }) => {
   const { currentSearch } = useRouter();
-  const [activeCategory, setActiveCategory] = useState<FilterId>('all');
+  const [activeCategory, setActiveCategory] = useState<FilterId>(
+    odooConnectorsView ? 'crm' : 'all'
+  );
 
   useEffect(() => {
     const params = new URLSearchParams(currentSearch);
     const cat = params.get('category') as FilterId | null;
     if (cat && ['crm', 'payments', 'logistics', 'communication'].includes(cat)) {
       setActiveCategory(cat);
+    } else if (odooConnectorsView) {
+      setActiveCategory('crm');
+    } else {
+      setActiveCategory('all');
     }
-  }, [currentSearch]);
+  }, [currentSearch, odooConnectorsView]);
 
   const filteredProducts =
     activeCategory === 'all'
@@ -34,13 +45,18 @@ export const ProductsPage: React.FC = () => {
       {/* Dark Architectural Hero */}
       <section className="bg-[#101B2D] text-white border-b border-[#243551] py-16 lg:py-22">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs variant="dark" />
           <div className="max-w-3xl space-y-5">
             <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
-              Karnexus Products · Integration Ecosystem
+              {odooConnectorsView
+                ? 'Karnexus Products · Odoo Connectors'
+                : 'Karnexus Products · Integration Ecosystem'}
             </div>
 
             <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.1] text-balance">
-              Commercial Integration Products for Odoo &amp; Enterprise Ecosystems
+              {odooConnectorsView
+                ? 'Odoo Integration Connectors for CRM, Payments & Logistics'
+                : 'Commercial Integration Products for Odoo & Enterprise Ecosystems'}
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed">

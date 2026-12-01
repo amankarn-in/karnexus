@@ -1,14 +1,46 @@
 /**
- * Cloudflare Worker for Karnexus Software
+ * Cloudflare Worker for Karnexus
  *
- * Works seamlessly in TWO deployment modes:
- * 1. Unified Cloudflare Worker with Static Assets (root wrangler.jsonc via `npx wrangler deploy`):
- *    Handles `/api/*` routes and serves the built React SPA from `env.ASSETS`.
- * 2. Standalone API Worker (`cd cloudflare-worker && npx wrangler deploy`):
- *    Serves `/api/health` and `/api/enquire` on a dedicated subdomain (e.g. api.karnexus.com).
+ * 1. Handles `/api/health`, `/api/leads`, and `/api/enquire` with 32 KB payload caps,
+ *    per-IP sliding-window rate limiting, env-gated Cloudflare Turnstile verification,
+ *    internal & prospect emails, and a non-blocking env-gated CRM adapter.
+ * 2. Serves static SPA assets from `env.ASSETS` and applies Edge `HTMLRewriter`
+ *    for HTML document requests so crawlers & social cards receive accurate per-route
+ *    title, description, canonical URL, OpenGraph/Twitter tags, Schema.org JSON-LD,
+ *    and genuine HTTP 404 responses for unknown routes.
  */
 
 import { sendViaGmailSmtp } from '../functions/api/_gmail-smtp';
+import {
+  EnquiryPayload,
+  EmailMessage,
+  validateAndPrepareEnquiry,
+} from '../functions/api/_enquiry-templates';
+import {
+  checkRateLimit,
+  extractClientIp,
+  MAX_LEAD_PAYLOAD_BYTES,
+  parseJsonBodyWithLimit,
+  verifyTurnstileToken,
+} from '../functions/api/_lead-security';
+import { dispatchToCrmAdapter } from '../functions/api/_crm-adapter';
+import { resolveRouteSeo, SITE_ORIGIN } from '../src/config/seo';
+
+interface HtmlElementLike {
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): void;
+  setInnerContent(content: string, options?: { html?: boolean }): void;
+}
+
+declare class HTMLRewriter {
+  on(
+    selector: string,
+    handlers: {
+      element?: (element: HtmlElementLike) => void;
+    }
+  ): this;
+  transform(response: Response): Response;
+}
 
 export interface Env {
   ASSETS?: {
@@ -24,31 +56,11 @@ export interface Env {
   NOTIFICATION_EMAIL?: string;
   FROM_EMAIL?: string;
   ALLOWED_ORIGIN?: string;
-}
-
-interface SupportMeta {
-  ticketId?: string;
-  moduleName?: string;
-  odooVersion?: string;
-  odooEdition?: string;
-  hosting?: string;
-  requestType?: string;
-  orderRef?: string;
-  subjectSummary?: string;
-  traceback?: string;
-}
-
-interface EnquiryPayload {
-  submissionType?: 'project_enquiry' | 'odoo_module_support';
-  name?: string;
-  email?: string;
-  company?: string;
-  service?: string;
-  budget?: string;
-  timeline?: string;
-  description?: string;
-  honeypot?: string;
-  supportMeta?: SupportMeta;
+  TURNSTILE_SECRET_KEY?: string;
+  CRM_WEBHOOK_URL?: string;
+  CRM_WEBHOOK_SECRET?: string;
+  CRM_PROVIDER?: string;
+  ENVIRONMENT?: string;
 }
 
 const getCorsHeaders = (origin: string | null, allowedOrigin?: string) => ({
@@ -57,13 +69,264 @@ const getCorsHeaders = (origin: string | null, allowedOrigin?: string) => ({
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 });
 
-function escapeHtml(text: string): string {
-  return text
+async function dispatchEmailViaProvider(
+  env: Env,
+  params: {
+    to: string;
+    replyTo: string;
+    message: EmailMessage;
+  }
+): Promise<{ configured: boolean; provider: string }> {
+  const fromEmail = env.FROM_EMAIL?.trim() || 'onboarding@resend.dev';
+  const formattedFrom = fromEmail.includes('<') ? fromEmail : `Karnexus <${fromEmail}>`;
+
+  const resendKey = env.RESEND_API_KEY?.trim();
+  if (resendKey) {
+    const resendRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: formattedFrom,
+        to: [params.to],
+        reply_to: params.replyTo,
+        subject: params.message.subject,
+        text: params.message.text,
+        html: params.message.html,
+      }),
+    });
+
+    if (!resendRes.ok) {
+      const err = await resendRes.text();
+      throw new Error(`Resend delivery failed: ${resendRes.status} ${err}`);
+    }
+    return { configured: true, provider: 'Resend' };
+  }
+
+  const gmailUser = (env.GMAIL_USER || env.SMTP_USER)?.trim();
+  const gmailPass = (env.GMAIL_APP_PASSWORD || env.SMTP_PASS)?.trim();
+  if (gmailUser && gmailPass) {
+    await sendViaGmailSmtp({
+      user: gmailUser,
+      appPassword: gmailPass,
+      to: params.to,
+      replyTo: params.replyTo,
+      subject: params.message.subject,
+      text: params.message.text,
+      html: params.message.html,
+    });
+    return { configured: true, provider: 'Gmail SMTP' };
+  }
+
+  const brevoKey = env.BREVO_API_KEY?.trim();
+  if (brevoKey) {
+    const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': brevoKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'Karnexus', email: fromEmail },
+        to: [{ email: params.to }],
+        replyTo: { email: params.replyTo },
+        subject: params.message.subject,
+        textContent: params.message.text,
+        htmlContent: params.message.html,
+      }),
+    });
+
+    if (!brevoRes.ok) {
+      const err = await brevoRes.text();
+      throw new Error(`Brevo delivery failed: ${brevoRes.status} ${err}`);
+    }
+    return { configured: true, provider: 'Brevo' };
+  }
+
+  const sendgridKey = env.SENDGRID_API_KEY?.trim();
+  if (sendgridKey) {
+    const sendgridRes = await fetch('https://api.sendgrid.com/v3/mail/send', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${sendgridKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        personalizations: [{ to: [{ email: params.to }] }],
+        from: { email: fromEmail, name: 'Karnexus' },
+        reply_to: { email: params.replyTo },
+        subject: params.message.subject,
+        content: [
+          { type: 'text/plain', value: params.message.text },
+          { type: 'text/html', value: params.message.html },
+        ],
+      }),
+    });
+
+    if (!sendgridRes.ok) {
+      const err = await sendgridRes.text();
+      throw new Error(`SendGrid delivery failed: ${sendgridRes.status} ${err}`);
+    }
+    return { configured: true, provider: 'SendGrid' };
+  }
+
+  return { configured: false, provider: 'None' };
+}
+
+function escapeHtml(value: string): string {
+  return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/'/g, '&#39;');
+}
+
+function applySecurityAndCacheHeaders(
+  headers: Headers,
+  url: URL,
+  contentType: string,
+  options: { isStaging: boolean; isKnownRoute: boolean }
+): void {
+  // Baseline security headers (intentionally omitting X-Frame-Options to preserve iframe previews)
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+  if (url.protocol === 'https:') {
+    headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+
+  // Prevent search engines from indexing staging deployments or 404 pages
+  if (options.isStaging || !options.isKnownRoute) {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
+  // Controlled Cache-Control by asset class
+  if (url.pathname.startsWith('/assets/')) {
+    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (
+    url.pathname === '/og-karnexus.jpg' ||
+    url.pathname === '/sitemap.xml' ||
+    url.pathname === '/rss.xml' ||
+    url.pathname === '/site.webmanifest' ||
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/favicon.svg'
+  ) {
+    headers.set('Cache-Control', 'public, max-age=86400');
+  } else if (contentType.includes('text/html')) {
+    headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+  }
+}
+
+function rewriteHtmlForRoute(
+  assetResponse: Response,
+  url: URL,
+  isStaging: boolean
+): Response {
+  const seo = resolveRouteSeo(url.pathname);
+  const canonicalUrl =
+    seo.canonicalPath === '/' ? SITE_ORIGIN : `${SITE_ORIGIN}${seo.canonicalPath}`;
+  const serializedJsonLd = JSON.stringify(seo.jsonLd).replace(/</g, '\\u003c');
+
+  const status = seo.isKnownRoute ? assetResponse.status : 404;
+  const headers = new Headers(assetResponse.headers);
+  const contentType = headers.get('content-type') || 'text/html; charset=utf-8';
+  applySecurityAndCacheHeaders(headers, url, contentType, {
+    isStaging,
+    isKnownRoute: seo.isKnownRoute,
+  });
+
+  const baseResponse = new Response(assetResponse.body, {
+    status,
+    statusText: seo.isKnownRoute ? assetResponse.statusText : 'Not Found',
+    headers,
+  });
+
+  if (typeof HTMLRewriter === 'undefined') {
+    return baseResponse;
+  }
+
+  const crawlerSummaryHtml = `<div style="max-width:780px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#101B2D"><h1>${escapeHtml(
+    seo.title
+  )}</h1><p>${escapeHtml(
+    seo.description
+  )}</p><nav aria-label="Karnexus Core Navigation"><a href="/services">Services</a> · <a href="/solutions">Solutions</a> · <a href="/products">Products</a> · <a href="/work">Work</a> · <a href="/insights">Insights</a> · <a href="/project-enquiry">Discuss a Project</a></nav></div>`;
+
+  return new HTMLRewriter()
+    .on('title', {
+      element(el) {
+        el.setInnerContent(seo.title);
+      },
+    })
+    .on('meta[name="description"]', {
+      element(el) {
+        el.setAttribute('content', seo.description);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute('href', canonicalUrl);
+      },
+    })
+    .on('meta[property="og:type"]', {
+      element(el) {
+        el.setAttribute('content', seo.ogType);
+      },
+    })
+    .on('meta[property="og:title"]', {
+      element(el) {
+        el.setAttribute('content', seo.title);
+      },
+    })
+    .on('meta[property="og:description"]', {
+      element(el) {
+        el.setAttribute('content', seo.description);
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(el) {
+        el.setAttribute('content', canonicalUrl);
+      },
+    })
+    .on('meta[property="og:image"]', {
+      element(el) {
+        el.setAttribute('content', seo.ogImage);
+      },
+    })
+    .on('meta[property="og:image:alt"]', {
+      element(el) {
+        el.setAttribute('content', seo.ogImageAlt);
+      },
+    })
+    .on('meta[name="twitter:title"]', {
+      element(el) {
+        el.setAttribute('content', seo.title);
+      },
+    })
+    .on('meta[name="twitter:description"]', {
+      element(el) {
+        el.setAttribute('content', seo.description);
+      },
+    })
+    .on('meta[name="twitter:image"]', {
+      element(el) {
+        el.setAttribute('content', seo.ogImage);
+      },
+    })
+    .on('script[type="application/ld+json"]', {
+      element(el) {
+        el.setInnerContent(serializedJsonLd, { html: false });
+      },
+    })
+    .on('noscript#knx-crawler-summary', {
+      element(el) {
+        el.setInnerContent(crawlerSummaryHtml, { html: true });
+      },
+    })
+    .transform(baseResponse);
 }
 
 export default {
@@ -72,382 +335,178 @@ export default {
     const origin = request.headers.get('Origin');
     const corsHeaders = getCorsHeaders(origin, env.ALLOWED_ORIGIN);
 
-    // Handle CORS preflight for API endpoints
     if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    // Health check endpoint
     if (url.pathname === '/api/health' || url.pathname === '/health') {
-      const resendKey = env.RESEND_API_KEY?.trim();
-      const gmailUser = (env.GMAIL_USER || env.SMTP_USER)?.trim();
-      const gmailPass = (env.GMAIL_APP_PASSWORD || env.SMTP_PASS)?.trim();
-      const brevoKey = env.BREVO_API_KEY?.trim();
-      const sendgridKey = env.SENDGRID_API_KEY?.trim();
-
-      const hasResend = Boolean(resendKey);
-      const hasGmail = Boolean(gmailUser && gmailPass);
-      const hasBrevo = Boolean(brevoKey);
-      const hasSendGrid = Boolean(sendgridKey);
-
+      const hasResend = Boolean(env.RESEND_API_KEY?.trim());
+      const hasGmail = Boolean(
+        (env.GMAIL_USER || env.SMTP_USER)?.trim() &&
+          (env.GMAIL_APP_PASSWORD || env.SMTP_PASS)?.trim()
+      );
+      const hasBrevo = Boolean(env.BREVO_API_KEY?.trim());
+      const hasSendGrid = Boolean(env.SENDGRID_API_KEY?.trim());
       const isEmailConfigured = hasResend || hasGmail || hasBrevo || hasSendGrid;
       const provider = hasResend
         ? 'Resend API'
         : hasGmail
-        ? 'Gmail SMTP (cloudflare:sockets)'
-        : hasBrevo
-        ? 'Brevo API'
-        : hasSendGrid
-        ? 'SendGrid API'
-        : 'None';
+          ? 'Gmail SMTP (cloudflare:sockets)'
+          : hasBrevo
+            ? 'Brevo API'
+            : hasSendGrid
+              ? 'SendGrid API'
+              : 'None';
 
       return new Response(
         JSON.stringify({
           status: 'ok',
-          service: 'Karnexus Software Cloudflare Worker',
+          service: 'Karnexus Cloudflare Worker',
+          environment: env.ENVIRONMENT || 'production',
           runtime: 'Cloudflare Edge V8',
           provider,
           emailConfigured: isEmailConfigured,
+          turnstileEnabled: Boolean(env.TURNSTILE_SECRET_KEY?.trim()),
+          crmAdapterEnabled: Boolean(env.CRM_WEBHOOK_URL?.trim()),
+          endpoints: ['/api/leads', '/api/enquire', '/api/health'],
           envDetected: {
             RESEND_API_KEY: hasResend,
             FROM_EMAIL: Boolean(env.FROM_EMAIL?.trim()),
             NOTIFICATION_EMAIL: Boolean(env.NOTIFICATION_EMAIL?.trim()),
+            TURNSTILE_SECRET_KEY: Boolean(env.TURNSTILE_SECRET_KEY?.trim()),
+            CRM_WEBHOOK_URL: Boolean(env.CRM_WEBHOOK_URL?.trim()),
           },
           timestamp: new Date().toISOString(),
         }),
-        {
-          status: 200,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders },
-        }
+        { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
       );
     }
 
-    // Enquiry & Odoo Module Support submission endpoint
-    if (url.pathname === '/api/enquire' && request.method === 'POST') {
-      let payload: EnquiryPayload;
-      try {
-        payload = await request.json();
-      } catch {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Invalid JSON payload.' }),
-          { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-        );
-      }
+    const isLeadEndpoint =
+      (url.pathname === '/api/leads' || url.pathname === '/api/enquire') &&
+      request.method === 'POST';
 
-      const {
-        submissionType,
-        name,
-        email,
-        company,
-        service,
-        budget,
-        timeline,
-        description,
-        honeypot,
-        supportMeta,
-      } = payload;
-
-      if (honeypot && typeof honeypot === 'string' && honeypot.trim().length > 0) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Invalid submission detected.' }),
-          { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-        );
-      }
-
-      if (!name || typeof name !== 'string' || name.trim().length === 0) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Please provide your full name.' }),
-          { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-        );
-      }
-
-      if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Please provide a valid work email address.' }),
-          { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-        );
-      }
-
-      if (!service || typeof service !== 'string' || service.trim().length === 0) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Please select the service required.' }),
-          { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-        );
-      }
-
-      if (!description || typeof description !== 'string' || description.trim().length < 10) {
+    if (isLeadEndpoint) {
+      // 1. Sliding-window per-IP rate limiting
+      const clientIp = extractClientIp(request.headers);
+      const rateCheck = checkRateLimit(clientIp);
+      if (!rateCheck.allowed) {
         return new Response(
           JSON.stringify({
             success: false,
-            error: 'Please provide a brief description of your project (at least 10 characters).',
+            error:
+              'Too many submissions from this network in a short period. Please wait a few minutes or email contact@karnexus.com directly.',
+            contactEmail: 'contact@karnexus.com',
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json',
+              'Retry-After': String(rateCheck.retryAfterSeconds),
+              ...corsHeaders,
+            },
+          }
+        );
+      }
+
+      // 2. Payload size cap (<= 32 KB) + safe JSON parsing
+      const bodyResult = await parseJsonBodyWithLimit<EnquiryPayload>(
+        request,
+        MAX_LEAD_PAYLOAD_BYTES
+      );
+      if (!bodyResult.ok) {
+        return new Response(JSON.stringify({ success: false, error: bodyResult.error }), {
+          status: bodyResult.status,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        });
+      }
+
+      const payload = bodyResult.data;
+
+      // 3. Env-gated Cloudflare Turnstile verification
+      const turnstileCheck = await verifyTurnstileToken({
+        secretKey: env.TURNSTILE_SECRET_KEY,
+        token: payload.turnstileToken,
+        remoteIp: clientIp,
+      });
+      if (!turnstileCheck.verified) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: turnstileCheck.error || 'Human verification failed. Please retry.',
           }),
           { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
         );
+      }
+
+      // 4. Validation, sanitization & template building
+      const prepared = validateAndPrepareEnquiry(payload);
+      if (!prepared.ok) {
+        return new Response(JSON.stringify({ success: false, error: prepared.error }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        });
       }
 
       const destinationEmail = env.NOTIFICATION_EMAIL?.trim() || 'contact@karnexus.com';
-      const fromEmail = env.FROM_EMAIL?.trim() || 'onboarding@resend.dev';
-      const formattedFrom = fromEmail.includes('<')
-        ? fromEmail
-        : `Karnexus Software <${fromEmail}>`;
-
-      const isModuleSupport = submissionType === 'odoo_module_support' && Boolean(supportMeta);
-      const submittedAt = new Date().toISOString();
-
-      let subject: string;
-      let emailText: string;
-      let emailHtml: string;
-
-      if (isModuleSupport && supportMeta) {
-        const ticketId = supportMeta.ticketId?.trim() || 'KNX-SUP';
-        const moduleName = supportMeta.moduleName?.trim() || service;
-        const odooVersion = supportMeta.odooVersion?.trim() || 'Not specified';
-        const odooEdition = supportMeta.odooEdition?.trim() || 'Not specified';
-        const hosting = supportMeta.hosting?.trim() || 'Not specified';
-        const requestType = supportMeta.requestType?.trim() || 'Module Support';
-        const orderRef = supportMeta.orderRef?.trim() || 'Not specified';
-        const subjectSummary = supportMeta.subjectSummary?.trim() || 'Module Support Query';
-        const traceback = supportMeta.traceback?.trim() || '';
-
-        subject = `[Odoo Support][${odooVersion}] ${moduleName} — ${requestType} (${ticketId})`;
-
-        emailText = `
-New Odoo Module Support Request - Karnexus Software
----------------------------------------------------
-Ticket Reference: ${ticketId}
-Request Type: ${requestType}
-Module: ${moduleName}
-Odoo Version: ${odooVersion}
-Odoo Edition: ${odooEdition}
-Hosting Environment: ${hosting}
-Apps Store Order Ref: ${orderRef}
-
-Customer Name: ${name}
-Work Email: ${email}
-Company: ${company || 'Not specified'}
-
-Subject: ${subjectSummary}
-
-Query Details:
-${description}
-${traceback ? `\nError Traceback / Server Log:\n${traceback}\n` : ''}
-Submitted on: ${submittedAt}
-`.trim();
-
-        emailHtml = `
-        <div style="font-family: Arial, sans-serif; max-width: 640px; line-height: 1.6; color: #1e293b;">
-          <h2 style="color: #4338ca; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Odoo Module Support Request (${escapeHtml(ticketId)})</h2>
-          <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
-            <tr><td style="padding: 8px; font-weight: bold; width: 170px;">Ticket Ref:</td><td style="padding: 8px; font-family: monospace;">${escapeHtml(ticketId)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Request Type:</td><td style="padding: 8px;">${escapeHtml(requestType)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Module:</td><td style="padding: 8px; font-family: monospace;">${escapeHtml(moduleName)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Odoo Version:</td><td style="padding: 8px;">Odoo ${escapeHtml(odooVersion)} (${escapeHtml(odooEdition)})</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Hosting:</td><td style="padding: 8px;">${escapeHtml(hosting)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Apps Order Ref:</td><td style="padding: 8px;">${escapeHtml(orderRef)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Customer Name:</td><td style="padding: 8px;">${escapeHtml(name)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Work Email:</td><td style="padding: 8px;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Company:</td><td style="padding: 8px;">${escapeHtml(company || 'Not specified')}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Subject:</td><td style="padding: 8px;"><strong>${escapeHtml(subjectSummary)}</strong></td></tr>
-          </table>
-          <h3 style="color: #0f172a; margin-top: 24px;">Query Details:</h3>
-          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; white-space: pre-wrap;">${escapeHtml(description)}</div>
-          ${
-            traceback
-              ? `<h3 style="color: #0f172a; margin-top: 24px;">Error Traceback / Server Log:</h3>
-                 <pre style="background-color: #0f172a; color: #f8fafc; border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap;">${escapeHtml(traceback)}</pre>`
-              : ''
-          }
-        </div>
-      `;
-      } else {
-        subject = `[Project Enquiry] ${service} - ${name} (${company || 'Individual'})`;
-
-        emailText = `
-New Project Enquiry - Karnexus Software
----------------------------------------
-Client Name: ${name}
-Work Email: ${email}
-Company: ${company || 'Not specified'}
-Service Required: ${service}
-Budget Range: ${budget || 'Not specified'}
-Expected Timeline: ${timeline || 'Not specified'}
-
-Project Description:
-${description}
-
-Submitted on: ${submittedAt}
-`.trim();
-
-        emailHtml = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; line-height: 1.6; color: #1e293b;">
-          <h2 style="color: #4338ca; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">New Project Enquiry – Karnexus Software</h2>
-          <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
-            <tr><td style="padding: 8px; font-weight: bold; width: 140px;">Client Name:</td><td style="padding: 8px;">${escapeHtml(name)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Work Email:</td><td style="padding: 8px;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Company:</td><td style="padding: 8px;">${escapeHtml(company || 'Not specified')}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Service Required:</td><td style="padding: 8px;">${escapeHtml(service)}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Budget Range:</td><td style="padding: 8px;">${escapeHtml(budget || 'Not specified')}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Timeline:</td><td style="padding: 8px;">${escapeHtml(timeline || 'Not specified')}</td></tr>
-          </table>
-          <h3 style="color: #0f172a; margin-top: 24px;">Project Description:</h3>
-          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; white-space: pre-wrap;">${escapeHtml(description)}</div>
-        </div>
-      `;
-      }
 
       try {
-        const resendKey = env.RESEND_API_KEY?.trim();
+        // 5. Critical path: Internal notification email
+        const dispatch = await dispatchEmailViaProvider(env, {
+          to: destinationEmail,
+          replyTo: prepared.data.prospectEmail,
+          message: prepared.data.internalEmail,
+        });
 
-        // Option 1: Resend API (Recommended)
-        if (resendKey) {
-          const resendRes = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${resendKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              from: formattedFrom,
-              to: [destinationEmail],
-              reply_to: email,
-              subject,
-              text: emailText,
-              html: emailHtml,
-            }),
-          });
-
-          if (!resendRes.ok) {
-            const err = await resendRes.text();
-            console.error('Resend API error:', err);
-            throw new Error(`Resend delivery failed: ${resendRes.status} ${err}`);
-          }
-
+        if (!dispatch.configured) {
           return new Response(
             JSON.stringify({
-              success: true,
-              configured: true,
-              provider: 'Resend',
-              message: 'Thank you for contacting Karnexus Software. Your enquiry has been received.',
+              success: false,
+              configured: false,
+              error:
+                'Online enquiry dispatch is not currently configured on this Cloudflare environment. Please contact us directly at contact@karnexus.com.',
+              contactEmail: 'contact@karnexus.com',
             }),
-            { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+            { status: 503, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
           );
         }
 
-        // Option 2: Direct Gmail SMTP
-        const gmailUser = (env.GMAIL_USER || env.SMTP_USER)?.trim();
-        const gmailPass = (env.GMAIL_APP_PASSWORD || env.SMTP_PASS)?.trim();
-
-        if (gmailUser && gmailPass) {
-          await sendViaGmailSmtp({
-            user: gmailUser,
-            appPassword: gmailPass,
-            to: destinationEmail,
-            replyTo: email,
-            subject,
-            text: emailText,
-            html: emailHtml,
+        // 6. Non-blocking best-effort prospect acknowledgement email
+        let acknowledgementSent = false;
+        try {
+          await dispatchEmailViaProvider(env, {
+            to: prepared.data.prospectEmail,
+            replyTo: destinationEmail,
+            message: prepared.data.acknowledgementEmail,
           });
-
-          return new Response(
-            JSON.stringify({
-              success: true,
-              configured: true,
-              provider: 'Gmail SMTP',
-              message: 'Thank you for contacting Karnexus Software. Your enquiry has been received.',
-            }),
-            { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-          );
+          acknowledgementSent = true;
+        } catch (ackErr: unknown) {
+          console.warn('Prospect acknowledgement email skipped/failed:', ackErr);
         }
 
-        // Option 3: Brevo API
-        const brevoKey = env.BREVO_API_KEY?.trim();
-        if (brevoKey) {
-          const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
-            method: 'POST',
-            headers: {
-              'api-key': brevoKey,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              sender: { name: 'Karnexus Software', email: fromEmail },
-              to: [{ email: destinationEmail, name: 'Karnexus Admin' }],
-              replyTo: { email, name },
-              subject,
-              textContent: emailText,
-              htmlContent: emailHtml,
-            }),
-          });
-
-          if (!brevoRes.ok) {
-            const err = await brevoRes.text();
-            throw new Error(`Brevo delivery failed: ${brevoRes.status} ${err}`);
-          }
-
-          return new Response(
-            JSON.stringify({
-              success: true,
-              configured: true,
-              provider: 'Brevo',
-              message: 'Thank you for contacting Karnexus Software. Your enquiry has been received.',
-            }),
-            { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-          );
-        }
-
-        // Option 4: SendGrid API
-        const sendgridKey = env.SENDGRID_API_KEY?.trim();
-        if (sendgridKey) {
-          const sendgridRes = await fetch('https://api.sendgrid.com/v3/mail/send', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${sendgridKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              personalizations: [{ to: [{ email: destinationEmail }] }],
-              from: { email: fromEmail, name: 'Karnexus Software' },
-              reply_to: { email, name },
-              subject,
-              content: [
-                { type: 'text/plain', value: emailText },
-                { type: 'text/html', value: emailHtml },
-              ],
-            }),
-          });
-
-          if (!sendgridRes.ok) {
-            const err = await sendgridRes.text();
-            throw new Error(`SendGrid delivery failed: ${sendgridRes.status} ${err}`);
-          }
-
-          return new Response(
-            JSON.stringify({
-              success: true,
-              configured: true,
-              provider: 'SendGrid',
-              message: 'Thank you for contacting Karnexus Software. Your enquiry has been received.',
-            }),
-            { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-          );
-        }
+        // 7. Non-blocking env-gated CRM adapter dispatch
+        const crmResult = await dispatchToCrmAdapter(env, prepared.data.leadRecord);
 
         return new Response(
           JSON.stringify({
-            success: false,
-            configured: false,
-            error:
-              'Online enquiry dispatch is not currently configured on this Cloudflare environment. Please contact us directly at contact@karnexus.com.',
-            contactEmail: 'contact@karnexus.com',
+            success: true,
+            configured: true,
+            provider: dispatch.provider,
+            acknowledgementSent,
+            crmDelivered: crmResult.delivered,
+            submittedAt: prepared.data.submittedAt,
+            message: 'Thank you for contacting Karnexus. Your enquiry has been received.',
           }),
-          { status: 503, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+          { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
         );
       } catch (err: unknown) {
-        console.error('Worker enquiry error:', err);
+        console.error('Worker lead dispatch error:', err);
         return new Response(
           JSON.stringify({
             success: false,
             configured: true,
-            error: 'An internal error occurred while dispatching the message. Please contact us directly at contact@karnexus.com.',
+            error:
+              'An internal error occurred while dispatching the message. Please contact us directly at contact@karnexus.com.',
             contactEmail: 'contact@karnexus.com',
           }),
           { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
@@ -455,9 +514,27 @@ Submitted on: ${submittedAt}
       }
     }
 
-    // Serve static SPA assets when deployed with Cloudflare Workers Static Assets
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const assetResponse = await env.ASSETS.fetch(request);
+      const contentType = assetResponse.headers.get('content-type') || '';
+      const isStaging = (env.ENVIRONMENT || '').toLowerCase() === 'staging';
+
+      // Apply per-route Edge SEO metadata, crawler noscript summary, security/cache headers & true 404 status
+      if (request.method === 'GET' && contentType.includes('text/html')) {
+        return rewriteHtmlForRoute(assetResponse, url, isStaging);
+      }
+
+      const headers = new Headers(assetResponse.headers);
+      applySecurityAndCacheHeaders(headers, url, contentType, {
+        isStaging,
+        isKnownRoute: true,
+      });
+
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
     }
 
     return new Response(JSON.stringify({ error: 'Endpoint not found' }), {

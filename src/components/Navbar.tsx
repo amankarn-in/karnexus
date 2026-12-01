@@ -12,138 +12,210 @@ interface NavSubItem {
 interface NavGroup {
   id: string;
   label: string;
-  href: string;
+  wide?: boolean;
   items: NavSubItem[];
 }
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    id: 'company',
-    label: 'Company',
-    href: '/about',
+    id: 'services',
+    label: 'Services',
+    wide: true,
     items: [
       {
-        label: 'About Karnexus',
-        description: 'Our master brand, divisions, and enterprise mission',
-        href: '/about',
+        label: 'Enterprise Software & ERP',
+        description: 'Custom ERP platforms, workflow systems, and modernization',
+        href: '/services/enterprise-software-development',
       },
       {
-        label: 'Our Approach',
-        description: 'How we align engineering around business operations',
-        href: '/about#approach',
+        label: 'Custom Software Development',
+        description: 'Business portals, internal systems, and SaaS applications',
+        href: '/services/custom-software-development',
       },
       {
-        label: 'Engineering Principles',
-        description: 'Maintainability, ownership, and architectural discipline',
-        href: '/about#principles',
+        label: 'Web Application Development',
+        description: 'High-clarity React/TypeScript portals and operational apps',
+        href: '/services/web-application-development',
+      },
+      {
+        label: 'Backend & API Engineering',
+        description: 'Python, FastAPI, Django, microservices, and async workers',
+        href: '/services/backend-api-development',
+      },
+      {
+        label: 'System Integration',
+        description: 'ERP, CRM, payment, e-commerce, and logistics connectors',
+        href: '/services/system-integration',
+      },
+      {
+        label: 'Cloud & DevOps',
+        description: 'Docker infrastructure, CI/CD pipelines, and modernization',
+        href: '/services/cloud-devops',
+      },
+      {
+        label: 'Business Automation',
+        description: 'Workflow automation, approvals, and reporting pipelines',
+        href: '/services/business-process-automation',
+      },
+      {
+        label: 'Odoo Development',
+        description: 'Implementation, customization, modules, and migrations',
+        href: '/services/odoo-development',
+      },
+      {
+        label: 'Dedicated Development Teams',
+        description: 'Long-term engineering pods for startups, agencies, and enterprises',
+        href: '/services/dedicated-development-team',
+      },
+      {
+        label: 'View All Services',
+        description: 'Explore all primary practices and technology specializations',
+        href: '/services',
       },
     ],
   },
   {
-    id: 'services',
-    label: 'Services',
-    href: '/custom-erp-development',
+    id: 'solutions',
+    label: 'Solutions',
     items: [
       {
-        label: 'Enterprise ERP Engineering',
-        description: 'Custom ERP platforms designed around real operations',
-        href: '/custom-erp-development',
+        label: 'All Industry Solutions',
+        description: 'Systems designed for operational businesses across five sectors',
+        href: '/solutions',
       },
       {
-        label: 'Odoo Development & Consulting',
-        description: 'Implementation, migration, custom modules, and maintenance',
-        href: '/odoo-services',
+        label: 'Manufacturing',
+        description: 'Production workflows, BOMs, procurement, and quality control',
+        href: '/solutions/manufacturing',
       },
       {
-        label: 'Custom Software Development',
-        description: 'Python, FastAPI, Django backends, and automation systems',
-        href: '/python-development',
+        label: 'Distribution & Wholesale',
+        description: 'Multi-warehouse inventory, dealer portals, and credit control',
+        href: '/solutions/distribution',
       },
       {
-        label: 'API & System Integration',
-        description: 'Connect ERP, CRM, payment, and logistics platforms',
-        href: '/odoo-services#odoo-integrations',
+        label: 'Retail & E-commerce',
+        description: 'Connected storefronts, payment reconciliation, and fulfillment',
+        href: '/solutions/retail-ecommerce',
+      },
+      {
+        label: 'Logistics & Fulfillment',
+        description: 'Carrier APIs, waybills, tracking webhooks, and PoD billing',
+        href: '/solutions/logistics',
+      },
+      {
+        label: 'Professional Services',
+        description: 'Project operations, multi-tier approvals, and automated billing',
+        href: '/solutions/professional-services',
       },
     ],
   },
   {
     id: 'products',
     label: 'Products',
-    href: '/products',
     items: [
       {
         label: 'All Products',
-        description: 'Karnexus integration connectors and roadmap',
+        description: 'Karnexus commercial integration catalog and roadmap',
         href: '/products',
       },
       {
-        label: 'LeadSquared – Odoo Connector',
-        description: 'CRM acquisition and ERP synchronization (Planned)',
-        href: '/products/leadsquared-odoo-connector',
+        label: 'Odoo Connectors',
+        description: 'LeadSquared, Kylas, and Freshsales Odoo CRM connectors',
+        href: '/products/odoo-connectors',
       },
       {
-        label: 'Kylas – Odoo Connector',
-        description: 'Sales pipeline and Odoo integration (Planned)',
-        href: '/products/kylas-odoo-connector',
+        label: 'CRM Connectors',
+        description: 'Synchronize external CRM leads, contacts, and deals with Odoo',
+        href: '/products?category=crm',
       },
       {
-        label: 'Freshsales – Odoo Connector',
-        description: 'Contacts, accounts, and deals synced with Odoo (Planned)',
-        href: '/products/freshsales-odoo-connector',
+        label: 'Payment Integrations',
+        description: 'Razorpay, Stripe, Cashfree, and PayU Odoo connectors',
+        href: '/products?category=payments',
       },
       {
-        label: 'Product Support',
-        description: 'Submit an Odoo module bug report or enhancement request',
-        href: '/odoo-module-support',
-      },
-    ],
-  },
-  {
-    id: 'industries',
-    label: 'Industries',
-    href: '/industries',
-    items: [
-      {
-        label: 'Manufacturing',
-        description: 'Production workflows, BOMs, procurement, and reporting',
-        href: '/industries#manufacturing',
-      },
-      {
-        label: 'Distribution & Wholesale',
-        description: 'Multi-warehouse inventory, orders, and financial control',
-        href: '/industries#distribution',
-      },
-      {
-        label: 'Retail & E-commerce',
-        description: 'Connected commerce, payments, and fulfillment sync',
-        href: '/industries#retail-ecommerce',
-      },
-      {
-        label: 'Professional Services',
-        description: 'Project operations, approvals, and automated billing',
-        href: '/industries#professional-services',
-      },
-    ],
-  },
-  {
-    id: 'resources',
-    label: 'Resources',
-    href: '/odoo-faqs',
-    items: [
-      {
-        label: 'Odoo Editions & Hosting Guide',
-        description: 'Community vs Enterprise and hosting architecture trade-offs',
-        href: '/odoo-editions-and-hosting',
-      },
-      {
-        label: 'Odoo ERP FAQs',
-        description: 'Answers on migrations, upgrades, licensing, and custom code',
-        href: '/odoo-faqs',
+        label: 'Logistics Integrations',
+        description: 'Shiprocket and Delhivery fulfillment connectors',
+        href: '/products?category=logistics',
       },
       {
         label: 'Odoo Module Support',
-        description: 'Technical support portal for Karnexus Odoo Store modules',
+        description: 'Submit a module support ticket, traceback, or enhancement',
         href: '/odoo-module-support',
+      },
+    ],
+  },
+  {
+    id: 'work-insights',
+    label: 'Work & Insights',
+    wide: true,
+    items: [
+      {
+        label: 'Solution Blueprints',
+        description: 'Reference ERP, integration, and automation architectures',
+        href: '/work/solution-blueprints',
+      },
+      {
+        label: 'Case Studies',
+        description: 'Confidentiality governance and NDA architecture walkthroughs',
+        href: '/work/case-studies',
+      },
+      {
+        label: 'Technical Guides',
+        description: 'Django vs FastAPI, REST APIs, webhooks, and Odoo architecture',
+        href: '/insights/technical-guides',
+      },
+      {
+        label: 'Business Guides',
+        description: 'Custom ERP decisions, SaaS planning, and modernization playbooks',
+        href: '/insights/business-guides',
+      },
+      {
+        label: 'All 10 Articles & Guides',
+        description: 'Browse the full Karnexus engineering & ERP insights library',
+        href: '/insights',
+      },
+      {
+        label: 'Project Scope Estimator',
+        description: '5-step interactive architecture brief and delivery estimator',
+        href: '/scope-estimator',
+      },
+    ],
+  },
+  {
+    id: 'company',
+    label: 'Company',
+    items: [
+      {
+        label: 'About Karnexus',
+        description: 'Master brand, engineering division, and product vision',
+        href: '/about',
+      },
+      {
+        label: 'Our Approach',
+        description: 'Six-stage engineering lifecycle from discovery to support',
+        href: '/about/our-approach',
+      },
+      {
+        label: 'Engineering Principles',
+        description: 'Maintainability, upgrade safety, and transparent delivery',
+        href: '/about/engineering-principles',
+      },
+      {
+        label: 'India & Middle East Delivery',
+        description: 'GST, UAE/Saudi VAT, ZATCA, Razorpay, PayTabs & Aramex ecosystems',
+        href: '/regions/india',
+      },
+      {
+        label: 'Europe & North America Delivery',
+        description: 'GDPR-conscious engineering, Stripe/DHL & dedicated remote pods',
+        href: '/regions/europe',
+      },
+      {
+        label: 'Contact Us',
+        description: 'Direct business contact and Odoo module support access',
+        href: '/contact',
       },
     ],
   },
@@ -156,7 +228,6 @@ export const Navbar: React.FC = () => {
   const [mobileExpanded, setMobileExpanded] = useState<string | null>('services');
   const navRef = useRef<HTMLDivElement>(null);
 
-  // Close menus on Escape or outside click
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -177,7 +248,6 @@ export const Navbar: React.FC = () => {
     };
   }, []);
 
-  // Close all menus on route change
   useEffect(() => {
     setMobileOpen(false);
     setOpenDropdown(null);
@@ -191,14 +261,36 @@ export const Navbar: React.FC = () => {
   }, [mobileOpen]);
 
   const isGroupActive = (group: NavGroup) => {
-    if (group.id === 'company') return currentPath === '/about';
     if (group.id === 'services') {
-      return ['/custom-erp-development', '/odoo-services', '/python-development'].includes(currentPath);
+      return (
+        currentPath.startsWith('/services') ||
+        ['/custom-erp-development', '/odoo-services', '/python-development'].includes(currentPath)
+      );
     }
-    if (group.id === 'products') return currentPath.startsWith('/products');
-    if (group.id === 'industries') return currentPath.startsWith('/industries');
-    if (group.id === 'resources') {
-      return ['/odoo-editions-and-hosting', '/odoo-faqs', '/odoo-module-support', '/support'].includes(currentPath);
+    if (group.id === 'solutions') {
+      return currentPath.startsWith('/solutions') || currentPath.startsWith('/industries');
+    }
+    if (group.id === 'products') {
+      return (
+        currentPath.startsWith('/products') ||
+        currentPath === '/odoo-module-support' ||
+        currentPath === '/support'
+      );
+    }
+    if (group.id === 'work-insights') {
+      return (
+        currentPath.startsWith('/work') ||
+        currentPath.startsWith('/insights') ||
+        currentPath === '/scope-estimator' ||
+        ['/odoo-editions-and-hosting', '/odoo-faqs'].includes(currentPath)
+      );
+    }
+    if (group.id === 'company') {
+      return (
+        currentPath.startsWith('/about') ||
+        currentPath.startsWith('/regions') ||
+        currentPath === '/contact'
+      );
     }
     return false;
   };
@@ -243,7 +335,7 @@ export const Navbar: React.FC = () => {
             </span>
           </Link>
 
-          {/* Zone 2: 5 Clean Single-Line Nav Items with Dropdown Panels */}
+          {/* Zone 2: 5 Clean Single-Line Nav Groups */}
           <nav className="hidden lg:flex items-center gap-7" aria-label="Main Navigation">
             {NAV_GROUPS.map((group) => {
               const active = isGroupActive(group);
@@ -260,6 +352,8 @@ export const Navbar: React.FC = () => {
                     type="button"
                     onClick={() => setOpenDropdown(isOpen ? null : group.id)}
                     aria-expanded={isOpen}
+                    aria-haspopup="true"
+                    aria-controls={`nav-dropdown-${group.id}`}
                     className={`inline-flex items-center gap-1 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B87] rounded ${
                       active || isOpen
                         ? 'text-[#176B87]'
@@ -275,8 +369,17 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {isOpen && (
-                    <div className="absolute left-0 top-full pt-2 w-80 z-50 animate-fade-in">
-                      <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                    <div
+                      id={`nav-dropdown-${group.id}`}
+                      className={`absolute top-full pt-2 z-50 animate-fade-in ${
+                        group.wide ? 'left-1/2 -translate-x-1/2 w-[560px]' : 'left-0 w-80'
+                      }`}
+                    >
+                      <div
+                        className={`rounded-xl border border-slate-200 bg-white p-2.5 shadow-lg ${
+                          group.wide ? 'grid grid-cols-2 gap-1' : 'space-y-0.5'
+                        }`}
+                      >
                         {group.items.map((item) => (
                           <Link
                             key={item.href + item.label}
@@ -303,7 +406,7 @@ export const Navbar: React.FC = () => {
           {/* Zone 3: Single Primary Action CTA */}
           <div className="hidden lg:flex items-center shrink-0">
             <Link
-              href="/contact"
+              href="/project-enquiry"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#101B2D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#176B87] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B87] focus-visible:ring-offset-2 whitespace-nowrap shrink-0"
             >
               <span>Discuss a Project</span>
@@ -373,7 +476,7 @@ export const Navbar: React.FC = () => {
 
               <div className="pt-3 space-y-3">
                 <Link
-                  href="/contact"
+                  href="/project-enquiry"
                   onClick={() => setMobileOpen(false)}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#101B2D] px-4 py-3 text-sm font-semibold text-white hover:bg-[#176B87] transition-colors"
                 >

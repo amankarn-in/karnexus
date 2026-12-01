@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from '../context/RouterContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { OdooModuleSupportForm } from '../components/OdooModuleSupportForm';
 import { siteConfig } from '../config/site';
 import {
@@ -17,6 +18,7 @@ export const OdooModuleSupportPage: React.FC = () => {
       {/* Page Header */}
       <section className="bg-[#101B2D] text-white border-b border-[#243551] py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs variant="dark" />
           <div className="max-w-3xl space-y-4">
             <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#38B6A5]">
               <span>Karnexus Products</span>
@@ -115,20 +117,20 @@ export const OdooModuleSupportPage: React.FC = () => {
 
                 <div className="space-y-3.5">
                   <div className="flex items-start gap-3">
-                    <Clock className="h-4 w-4 text-indigo-600 shrink-0 mt-1" />
+                    <Clock className="h-4 w-4 text-[#176B87] shrink-0 mt-1" />
                     <div className="text-xs text-slate-600 leading-relaxed">
-                      <span className="font-semibold text-slate-900 block">Response Time</span>
+                      <span className="font-semibold text-[#101B2D] block">Response Time</span>
                       Typically within 1 business day (Monday–Friday). Direct replies from the module developer.
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <Mail className="h-4 w-4 text-indigo-600 shrink-0 mt-1" />
+                    <Mail className="h-4 w-4 text-[#176B87] shrink-0 mt-1" />
                     <div className="text-xs text-slate-600 leading-relaxed">
-                      <span className="font-semibold text-slate-900 block">Direct Email</span>
+                      <span className="font-semibold text-[#101B2D] block">Direct Email</span>
                       <a
                         href={`mailto:${siteConfig.contact.email}?subject=Odoo%20Module%20Support%20-%20Karnexus%20Software`}
-                        className="text-indigo-600 hover:text-indigo-800 underline underline-offset-2 font-medium"
+                        className="text-[#176B87] hover:text-[#101B2D] underline underline-offset-2 font-medium"
                       >
                         {siteConfig.contact.email}
                       </a>
@@ -141,10 +143,10 @@ export const OdooModuleSupportPage: React.FC = () => {
                 <div className="flex flex-col gap-2.5 text-xs">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-slate-100 transition"
+                    className="inline-flex items-center justify-between rounded-lg border border-slate-200 bg-[#F4F7FA] px-3.5 py-2.5 font-semibold text-[#101B2D] hover:border-[#176B87] hover:bg-white transition"
                   >
                     <span className="inline-flex items-center gap-2">
-                      <Wrench className="h-3.5 w-3.5 text-indigo-600" />
+                      <Wrench className="h-3.5 w-3.5 text-[#176B87]" />
                       Need a full Odoo project or custom ERP?
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 text-slate-500 shrink-0" />
@@ -152,10 +154,10 @@ export const OdooModuleSupportPage: React.FC = () => {
 
                   <Link
                     href="/odoo-faqs"
-                    className="inline-flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-slate-100 transition"
+                    className="inline-flex items-center justify-between rounded-lg border border-slate-200 bg-[#F4F7FA] px-3.5 py-2.5 font-semibold text-[#101B2D] hover:border-[#176B87] hover:bg-white transition"
                   >
                     <span className="inline-flex items-center gap-2">
-                      <BookOpen className="h-3.5 w-3.5 text-teal-600" />
+                      <BookOpen className="h-3.5 w-3.5 text-[#176B87]" />
                       Browse Odoo ERP FAQs
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 text-slate-500 shrink-0" />

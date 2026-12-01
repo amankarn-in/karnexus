@@ -1,8 +1,38 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { getProductBySlug } from '../config/products';
+import { captureAttribution } from '../utils/attribution';
+import { resolveRouteSeo, SITE_ORIGIN } from '../config/seo';
+import { trackEvent, trackPageView } from '../utils/analytics';
 
 export type RoutePath =
   | '/'
+  | '/services'
+  | '/services/enterprise-software-development'
+  | '/services/custom-erp-development'
+  | '/services/custom-software-development'
+  | '/services/web-application-development'
+  | '/services/saas-development'
+  | '/services/backend-api-development'
+  | '/services/python-development'
+  | '/services/django-development'
+  | '/services/fastapi-development'
+  | '/services/system-integration'
+  | '/services/api-integration'
+  | '/services/cloud-devops'
+  | '/services/application-modernization'
+  | '/services/business-process-automation'
+  | '/services/odoo-development'
+  | '/services/dedicated-development-team'
+  | '/solutions'
+  | '/solutions/manufacturing'
+  | '/solutions/distribution'
+  | '/solutions/retail-ecommerce'
+  | '/solutions/logistics'
+  | '/solutions/professional-services'
+  | '/regions/india'
+  | '/regions/middle-east'
+  | '/regions/europe'
+  | '/regions/north-america'
+  | '/scope-estimator'
   | '/custom-erp-development'
   | '/odoo-services'
   | '/odoo-module-support'
@@ -11,12 +41,26 @@ export type RoutePath =
   | '/odoo-editions-and-hosting'
   | '/odoo-faqs'
   | '/products'
+  | '/products/odoo-connectors'
   | '/products/leadsquared-odoo-connector'
   | '/products/kylas-odoo-connector'
   | '/products/freshsales-odoo-connector'
+  | '/products/razorpay-odoo-connector'
+  | '/products/stripe-odoo-connector'
+  | '/products/shiprocket-odoo-connector'
+  | '/work'
+  | '/work/case-studies'
+  | '/work/solution-blueprints'
+  | '/insights'
+  | '/insights/articles'
+  | '/insights/technical-guides'
+  | '/insights/business-guides'
   | '/industries'
   | '/about'
+  | '/about/our-approach'
+  | '/about/engineering-principles'
   | '/contact'
+  | '/project-enquiry'
   | '/privacy-policy'
   | '/terms-and-conditions';
 
@@ -35,6 +79,39 @@ export const useRouter = () => {
   }
   return context;
 };
+
+function upsertMetaTag(attr: 'name' | 'property', key: string, content: string): void {
+  let tag = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attr, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+function upsertCanonical(href: string): void {
+  let link = document.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
+}
+
+function upsertRouteJsonLd(jsonLd: Record<string, unknown>): void {
+  let script =
+    document.getElementById('knx-route-jsonld') ||
+    document.querySelector('script[type="application/ld+json"]');
+  if (!script) {
+    script = document.createElement('script');
+    script.setAttribute('type', 'application/ld+json');
+    document.head.appendChild(script);
+  }
+  script.id = 'knx-route-jsonld';
+  script.textContent = JSON.stringify(jsonLd);
+}
 
 interface RouterProviderProps {
   children: ReactNode;
@@ -57,6 +134,11 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  // Capture first-touch UTM parameters and current source page for lead attribution
+  useEffect(() => {
+    captureAttribution(currentPath, currentSearch);
+  }, [currentPath, currentSearch]);
 
   const navigate = useCallback((path: string, hash?: string) => {
     const parsed = new URL(path, window.location.origin);
@@ -95,73 +177,27 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
     }
   }, []);
 
-  // Update dynamic document title and meta description based on route
+  // Sync dynamic document title, canonical URL, OpenGraph, Twitter cards, JSON-LD & page_view
   useEffect(() => {
-    const path = currentPath;
-    let title = 'Karnexus | Enterprise ERP Engineering, Odoo Systems & Integration Products';
-    let desc =
-      'Karnexus designs, builds, integrates, and modernizes enterprise ERP platforms, Odoo systems, custom software, and commercial Odoo integration products.';
+    const seo = resolveRouteSeo(currentPath);
+    const canonicalUrl =
+      seo.canonicalPath === '/' ? SITE_ORIGIN : `${SITE_ORIGIN}${seo.canonicalPath}`;
 
-    if (path === '/custom-erp-development') {
-      title = 'Enterprise ERP Engineering & Custom ERP Development | Karnexus';
-      desc =
-        'Bespoke enterprise ERP platforms engineered around real operational workflows, financial controls, and long-term maintainability.';
-    } else if (path === '/odoo-services') {
-      title = 'Odoo Development & Consulting Services | Karnexus';
-      desc =
-        'End-to-end Odoo engineering including implementation, customization, custom module development, version migration, integrations, and Docker hosting.';
-    } else if (path === '/odoo-module-support' || path === '/support') {
-      title = 'Odoo Module Support & Enhancement Portal | Karnexus';
-      desc =
-        'Submit bug reports, setup questions, version upgrade inquiries, or feature enhancement requests for Karnexus Odoo modules and connectors.';
-    } else if (path === '/python-development') {
-      title = 'Custom Software Development & API Integration | Karnexus';
-      desc =
-        'Scalable Python, FastAPI, and Django backend systems, REST APIs, webhook integrations, and operational workflow automation.';
-    } else if (path === '/odoo-editions-and-hosting') {
-      title = 'Odoo Editions & Hosting Architecture Guide | Karnexus';
-      desc =
-        'Technical comparison of Odoo Community vs Enterprise editions and hosting models including Odoo Online, Odoo.sh, Docker Cloud VPS, and On-Premise.';
-    } else if (path === '/odoo-faqs') {
-      title = 'Odoo ERP Engineering FAQs | Karnexus';
-      desc =
-        'Technical answers on Odoo licensing, custom module upgradeability, migration strategies, hosting trade-offs, and system integrations.';
-    } else if (path === '/products') {
-      title = 'Karnexus Products | Commercial Odoo Integration Connectors';
-      desc =
-        'Commercial Odoo connectors for CRM platforms (LeadSquared, Kylas, Freshsales), payment gateways, logistics providers, and business communication.';
-    } else if (path.startsWith('/products/')) {
-      const slug = path.replace('/products/', '').replace(/\/$/, '');
-      const product = getProductBySlug(slug);
-      if (product) {
-        title = `${product.name} | Karnexus Products`;
-        desc = product.tagline;
-      }
-    } else if (path === '/industries') {
-      title = 'Industries We Serve | Karnexus Enterprise Systems';
-      desc =
-        'ERP engineering, custom operational software, and system integrations for Manufacturing, Distribution & Wholesale, Retail & E-commerce, and Professional Services.';
-    } else if (path === '/about') {
-      title = 'About Karnexus | Enterprise ERP & Software Engineering';
-      desc =
-        'Learn about Karnexus — combining Karnexus Engineering and Karnexus Products to build connected, maintainable enterprise technology ecosystems.';
-    } else if (path === '/contact') {
-      title = 'Discuss a Project | Contact Karnexus';
-      desc =
-        'Start a technical conversation with the Karnexus engineering team about enterprise ERP, Odoo consulting, custom software, or integration products.';
-    } else if (path === '/privacy-policy') {
-      title = 'Privacy Policy | Karnexus';
-      desc = 'How Karnexus collects, protects, and handles project enquiry and support data.';
-    } else if (path === '/terms-and-conditions') {
-      title = 'Terms & Conditions | Karnexus';
-      desc = 'Website terms, product roadmap notices, and third-party trademark disclosures for Karnexus.';
-    }
+    document.title = seo.title;
+    upsertMetaTag('name', 'description', seo.description);
+    upsertCanonical(canonicalUrl);
+    upsertMetaTag('property', 'og:type', seo.ogType);
+    upsertMetaTag('property', 'og:title', seo.title);
+    upsertMetaTag('property', 'og:description', seo.description);
+    upsertMetaTag('property', 'og:url', canonicalUrl);
+    upsertMetaTag('property', 'og:image', seo.ogImage);
+    upsertMetaTag('property', 'og:image:alt', seo.ogImageAlt);
+    upsertMetaTag('name', 'twitter:title', seo.title);
+    upsertMetaTag('name', 'twitter:description', seo.description);
+    upsertMetaTag('name', 'twitter:image', seo.ogImage);
+    upsertRouteJsonLd(seo.jsonLd);
 
-    document.title = title;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', desc);
-    }
+    trackPageView(currentPath, seo.title);
   }, [currentPath]);
 
   return (
@@ -181,6 +217,18 @@ export const Link: React.FC<LinkProps> = ({ href, className, children, onClick, 
   const { navigate, currentPath } = useRouter();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (href.startsWith('mailto:')) {
+      trackEvent('contact_email_click', {
+        source_page: currentPath,
+        destination: 'mailto',
+      });
+    } else if (href.includes('wa.me') || href.includes('whatsapp.com')) {
+      trackEvent('contact_whatsapp_click', {
+        source_page: currentPath,
+        destination: 'whatsapp',
+      });
+    }
+
     if (onClick) {
       onClick(e);
     }

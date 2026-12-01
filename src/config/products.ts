@@ -419,24 +419,181 @@ export const KARNEXUS_PRODUCTS: ConnectorProduct[] = [
       'Automated payment link generation on Odoo quotations and invoices',
       'Webhook-verified payment confirmation and invoice reconciliation',
       'Refund and settlement reference tracking inside Odoo',
+      'Payment links embedded directly on Odoo quotations and customer portal invoices',
     ],
     plannedCapabilities: [
-      'Signed webhook verification and payment status syncing',
-      'Invoice payment registration and transaction logging',
-      'Settlement reference mapping for accounting teams',
+      'HMAC-SHA256 signed webhook verification for payment capture, failure, and refund events',
+      'Automated invoice payment registration and journal reconciliation inside Odoo Accounting',
+      'Payment Link & QR generation from Odoo Sales Orders and Invoices',
+      'Settlement payout batch reference mapping with gateway fee visibility',
+      'Idempotent transaction logging preventing duplicate payment postings',
     ],
-    workflowSteps: [],
+    workflowSteps: [
+      {
+        number: '01',
+        title: 'API Credentials & Webhook Secret Setup',
+        description:
+          'Configure scoped Razorpay Key ID, Key Secret, and Webhook Signing Secret inside Odoo Settings mapped to the target payment journal.',
+      },
+      {
+        number: '02',
+        title: 'Payment Link or Checkout Initiation',
+        description:
+          'Generate Razorpay payment links directly from Odoo quotations, invoices, or customer portals with embedded Odoo reference metadata.',
+      },
+      {
+        number: '03',
+        title: 'HMAC-Verified Payment Capture',
+        description:
+          'Incoming Razorpay webhooks are cryptographically verified, deduplicated by Razorpay payment ID, and matched to the corresponding Odoo invoice.',
+      },
+      {
+        number: '04',
+        title: 'Settlement & Refund Reconciliation',
+        description:
+          'Capture settlement references, gateway fees, GST components, and partial or full refunds cleanly in Odoo Accounting audit trails.',
+      },
+    ],
     compatibility: {
       odooVersions: 'Planned for Odoo 17.0 & 18.0',
-      apiIntegration: 'Razorpay REST API & Webhooks',
+      apiIntegration: 'Razorpay REST API & Signed Webhooks',
       hosting: 'Odoo.sh & Self-Hosted',
       editions: 'Community & Enterprise',
     },
-    securityNotes: ['HMAC webhook signature verification and scoped API credentials.'],
-    documentationSections: [],
-    pricingNote: 'Planned roadmap product. Custom Razorpay–Odoo integration available via Karnexus Engineering.',
-    faqs: [],
-    hasDetailPage: false,
+    securityNotes: [
+      'Mandatory HMAC-SHA256 webhook signature verification before processing any payment event.',
+      'Strict idempotency guard on Razorpay payment and refund IDs to prevent duplicate journal entries.',
+      'Scoped API credentials stored with restricted Odoo administrator access and masked log output.',
+    ],
+    documentationSections: [
+      'Razorpay Key & Webhook Configuration Guide',
+      'Payment Journal & Fee Account Mapping',
+      'Partial Refund & Settlement Reconciliation Workflow',
+      'Webhook Retry & Exception Log Monitoring',
+    ],
+    pricingNote:
+      'Planned roadmap product. Custom Razorpay–Odoo integration is available immediately via Karnexus Engineering.',
+    faqs: [
+      {
+        question: 'Does the Razorpay connector support both Odoo Community and Enterprise?',
+        answer:
+          'Yes. The connector is engineered for Odoo 17.0 and 18.0 across both Community and Enterprise editions on Odoo.sh or self-hosted deployments.',
+      },
+      {
+        question: 'How does it prevent duplicate payment entries if Razorpay retries a webhook?',
+        answer:
+          'Every incoming webhook event is validated via HMAC-SHA256 signature and checked against stored Razorpay payment/event IDs before creating or reconciling an Odoo payment record.',
+      },
+      {
+        question: 'Can we reconcile Razorpay gateway fees and settlements automatically?',
+        answer:
+          'Yes. Settlement references and fee components are designed to map cleanly to configured Odoo accounting journals so finance teams avoid manual spreadsheet matching.',
+      },
+      {
+        question: 'Can Karnexus implement a custom Razorpay–Odoo integration before the packaged release?',
+        answer:
+          'Yes. Our engineering team regularly builds and deploys upgrade-safe Razorpay payment and reconciliation workflows tailored to your Indian GST and Odoo Accounting setup.',
+      },
+    ],
+    hasDetailPage: true,
+  },
+  {
+    slug: 'stripe-odoo-connector',
+    technicalName: 'knx_stripe_connector',
+    platformName: 'Stripe',
+    name: 'Stripe – Odoo Connector',
+    shortTitle: 'Stripe ↔ Odoo',
+    category: 'payments',
+    status: 'Planned',
+    priorityNote: 'Global Payments Priority',
+    headline: 'Synchronize Stripe payments, subscriptions, payouts, and disputes cleanly with Odoo.',
+    tagline:
+      'Multi-currency payment capture, webhook-verified invoice matching, payout fee reconciliation, and subscription billing alignment for Odoo 17 & 18.',
+    overview: [
+      'Global SaaS, e-commerce, and B2B businesses running Stripe alongside Odoo often struggle with reconciling multi-currency payouts, partial refunds, processing fees, and recurring subscription invoices across regions.',
+      'The planned Karnexus Stripe – Odoo Connector links Stripe PaymentIntents, Checkout Sessions, Invoices, and Balance Transactions with Odoo Accounting and Sales using strict cryptographic webhook verification and idempotent event handling.',
+    ],
+    useCases: [
+      'Multi-currency invoice payment collection for Europe, North America, and Middle East buyers',
+      'Automated Stripe payout and processing-fee reconciliation into Odoo Accounting journals',
+      'Recurring subscription invoice and renewal status alignment between Stripe Billing and Odoo',
+      'Real-time refund and chargeback dispute alerts logged directly on customer invoices',
+    ],
+    plannedCapabilities: [
+      'Stripe webhook signature verification (Stripe-Signature header) with replay-window checks',
+      'Automated multi-currency payout, FX fee, and Stripe processing-fee journal mapping',
+      'Checkout Session & Payment Link generation tied directly to Odoo quotations and invoices',
+      'Stripe Billing subscription lifecycle and invoice sync with Odoo sales/accounting records',
+      'Dead-letter event log with one-click retry for transient ERP locks',
+    ],
+    workflowSteps: [
+      {
+        number: '01',
+        title: 'Scoped API Key & Webhook Endpoint Setup',
+        description:
+          'Connect your Stripe restricted API key and signing secret inside Odoo while mapping currencies and fee expense accounts.',
+      },
+      {
+        number: '02',
+        title: 'Checkout & Invoice Link Synchronization',
+        description:
+          'Attach Stripe Checkout or Payment Links to Odoo sales orders and customer invoices with structured metadata for deterministic matching.',
+      },
+      {
+        number: '03',
+        title: 'Signed Event & Balance Transaction Ingestion',
+        description:
+          'Verify incoming Stripe events cryptographically, register payments idempotently, and capture exact net amounts and processing fees.',
+      },
+      {
+        number: '04',
+        title: 'Payout Reconciliation & Dispute Tracking',
+        description:
+          'Match Stripe bank payouts against grouped invoice payments and surface refunds or chargebacks immediately inside Odoo chatter.',
+      },
+    ],
+    compatibility: {
+      odooVersions: 'Planned for Odoo 17.0 & 18.0',
+      apiIntegration: 'Stripe REST API & Signed Webhooks',
+      hosting: 'Odoo.sh & Self-Hosted',
+      editions: 'Community & Enterprise',
+    },
+    securityNotes: [
+      'Strict Stripe-Signature HMAC verification with timestamp tolerance to block replay attacks.',
+      'Zero raw cardholder data stored in Odoo — all payment methods remain tokenized inside Stripe.',
+      'Restricted Stripe API keys and audit-logged event replay queues for finance governance.',
+    ],
+    documentationSections: [
+      'Restricted Stripe API Key & Webhook Configuration',
+      'Multi-Currency Payout & Fee Accounting Setup',
+      'Stripe Billing & Subscription Sync Reference',
+      'Refund, Dispute & Audit Log Diagnostics',
+    ],
+    pricingNote:
+      'Planned roadmap product. Custom Stripe–Odoo integration is available immediately via Karnexus Engineering.',
+    faqs: [
+      {
+        question: 'How is this different from basic out-of-the-box Stripe checkout?',
+        answer:
+          'Standard checkout records a payment, but finance teams still reconcile payout batches, Stripe fees, multi-currency FX differences, and Stripe Billing subscriptions manually. This connector focuses on end-to-end accounting reconciliation and webhook reliability.',
+      },
+      {
+        question: 'Does Odoo store any sensitive credit card details?',
+        answer:
+          'No. All payment collection and tokenization occur directly on Stripe-hosted surfaces so your Odoo environment avoids unnecessary PCI scope.',
+      },
+      {
+        question: 'Can it handle multi-currency European and North American entities?',
+        answer:
+          'Yes. Currency journals, Stripe fee accounts, and balance transaction exchange rates are structured for multi-company and multi-currency Odoo deployments.',
+      },
+      {
+        question: 'Can Karnexus build a custom Stripe–Odoo sync right now?',
+        answer:
+          'Yes. We engineer custom upgrade-safe Stripe and Odoo accounting/subscription integrations for global clients while this packaged connector progresses through our roadmap.',
+      },
+    ],
+    hasDetailPage: true,
   },
   {
     slug: 'cashfree-odoo-connector',
@@ -516,34 +673,95 @@ export const KARNEXUS_PRODUCTS: ConnectorProduct[] = [
     shortTitle: 'Shiprocket ↔ Odoo',
     category: 'logistics',
     status: 'Planned',
+    priorityNote: 'Fulfillment Automation Priority',
     headline: 'Bring Shiprocket fulfillment, labels, and tracking into Odoo Inventory.',
     tagline:
       'Automate AWB generation, courier selection, shipping labels, and live delivery status updates inside Odoo delivery orders.',
     overview: [
-      'Planned logistics integration connecting Odoo Inventory pickings with Shiprocket shipment creation, label downloads, and webhook tracking updates.',
+      'High-volume retail and wholesale teams lose hours every day copying addresses, package weights, and tracking numbers manually between Odoo Inventory and Shiprocket.',
+      'The planned Karnexus Shiprocket – Odoo Connector links Odoo delivery pickings directly with Shiprocket order creation, courier serviceability checks, AWB assignment, shipping label PDFs, and real-time webhook tracking updates.',
     ],
     useCases: [
       'One-click shipment creation and AWB assignment from Odoo Delivery Orders',
-      'Automated label attachment and customer tracking notifications',
-      'Real-time delivery status updates synced back to Odoo',
+      'Automated courier recommendation based on pincode serviceability, weight, and SLA',
+      'Shipping label and manifest PDFs attached directly onto Odoo stock pickings',
+      'Real-time delivery, NDR, and RTO status webhooks synced back into Odoo operations',
     ],
     plannedCapabilities: [
-      'Shipment creation and label PDF attachment on pickings',
-      'Live tracking status updates via webhooks',
-      'Return and cancellation sync support',
+      'Automated Shiprocket order creation and pickup scheduling from Odoo Inventory',
+      'AWB generation, shipping label PDF attachment, and batch manifest export',
+      'Live tracking milestone updates (Picked, In-Transit, Out for Delivery, Delivered, RTO) via webhooks',
+      'COD order metadata sync and cancellation/return handling',
+      'Structured API request/response audit logs for warehouse troubleshooting',
     ],
-    workflowSteps: [],
+    workflowSteps: [
+      {
+        number: '01',
+        title: 'API Authentication & Warehouse Mapping',
+        description:
+          'Configure scoped Shiprocket API credentials and map Odoo stock warehouses to registered Shiprocket pickup locations.',
+      },
+      {
+        number: '02',
+        title: 'Serviceability Check & AWB Assignment',
+        description:
+          'Validate destination pincode serviceability directly on the Odoo delivery order and assign the optimal courier AWB automatically or on click.',
+      },
+      {
+        number: '03',
+        title: 'Label Attachment & Pickup Manifest',
+        description:
+          'Fetch shipping label PDFs onto the Odoo picking chatter and trigger courier pickup manifests without leaving Odoo.',
+      },
+      {
+        number: '04',
+        title: 'Live Tracking Webhooks & PoD Sync',
+        description:
+          'Ingest idempotent Shiprocket tracking webhooks so sales, support, and billing teams see exact delivery and RTO states inside Odoo.',
+      },
+    ],
     compatibility: {
       odooVersions: 'Planned for Odoo 17.0 & 18.0',
       apiIntegration: 'Shiprocket REST API & Webhooks',
       hosting: 'Odoo.sh & Self-Hosted',
       editions: 'Community & Enterprise',
     },
-    securityNotes: ['Scoped API token lifecycle management and request logging.'],
-    documentationSections: [],
-    pricingNote: 'Planned roadmap product. Custom Shiprocket–Odoo integration available via Karnexus Engineering.',
-    faqs: [],
-    hasDetailPage: false,
+    securityNotes: [
+      'Automated API token refresh lifecycle with encrypted credential storage in Odoo.',
+      'Webhook token verification and idempotent tracking-state transition guards.',
+      'Complete dispatch, AWB, and error audit trails per stock picking.',
+    ],
+    documentationSections: [
+      'Shiprocket API Account & Pickup Location Mapping',
+      'Courier Rule Configuration & Label Printing',
+      'Tracking Webhook & NDR/RTO Exception Setup',
+      'Multi-Warehouse Dispatch Troubleshooting',
+    ],
+    pricingNote:
+      'Planned roadmap product. Custom Shiprocket–Odoo integration is available immediately via Karnexus Engineering.',
+    faqs: [
+      {
+        question: 'Can warehouse staff generate shipping labels directly inside Odoo Inventory?',
+        answer:
+          'Yes. Once a delivery picking is packed, AWB generation and shipping label PDF downloads happen directly inside the Odoo Delivery Order without switching portals.',
+      },
+      {
+        question: 'How does the connector handle multi-warehouse pickup locations?',
+        answer:
+          'Each Odoo warehouse maps to its corresponding Shiprocket pickup location code so shipments always dispatch from the correct regional depot.',
+      },
+      {
+        question: 'Are COD orders and RTO/NDR exceptions tracked back in Odoo?',
+        answer:
+          'Yes. COD amounts are transmitted during order creation, and NDR or RTO webhook milestones update the picking status so dispatch and finance teams can act immediately.',
+      },
+      {
+        question: 'Can we deploy a Shiprocket–Odoo integration now before general product release?',
+        answer:
+          'Yes. Karnexus Engineering builds and supports custom upgrade-safe Shiprocket and multi-carrier integrations for Odoo 17 and 18 deployments.',
+      },
+    ],
+    hasDetailPage: true,
   },
   {
     slug: 'delhivery-odoo-connector',

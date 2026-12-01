@@ -10,8 +10,10 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
+    "test": "vitest run",
     "deploy:pages": "vite build && wrangler pages deploy dist",
     "deploy:worker": "node scripts/deploy-worker.mjs",
+    "deploy:staging": "vite build && node scripts/deploy-worker.mjs --env staging",
     "pages:dev": "wrangler pages dev dist"
   },
   "dependencies": {
@@ -39,6 +41,7 @@
     "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

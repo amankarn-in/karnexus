@@ -24,6 +24,11 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
   }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-teal-brand);
+    outline-offset: 2px;
+  }
 }
 
 @layer utilities {
@@ -56,3 +61,41 @@
     animation: none;
   }
 }
+
+/* Executive Architecture Brief & Scope Estimator Print-to-PDF Styling */
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4 portrait;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #101B2D !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  header,
+  footer,
+  .knx-no-print {
+    display: none !important;
+  }
+
+  article,
+  section {
+    break-inside: avoid-page;
+  }
+
+  /* When printing a single selected Solution Blueprint, hide sibling blueprint cards */
+  body[data-knx-print-blueprint] [data-blueprint-card] {
+    display: none !important;
+  }
+
+  body[data-knx-print-blueprint] [data-blueprint-card][data-print-selected="true"] {
+    display: block !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}
+

@@ -21,17 +21,30 @@
     <meta property="og:title" content="Karnexus – Engineering Business Systems. Building Connected Enterprises." />
     <meta property="og:description" content="Enterprise ERP engineering, Odoo development, custom software, API integrations, and purpose-built Odoo integration products." />
     <meta property="og:url" content="https://karnexus.com" />
+    <meta property="og:image" content="https://karnexus.com/og-karnexus.jpg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="Karnexus — Engineering Business Systems. Building Connected Enterprises." />
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Karnexus – Engineering Business Systems. Building Connected Enterprises." />
     <meta name="twitter:description" content="Enterprise ERP engineering, Odoo development, custom software, API integrations, and purpose-built Odoo integration products." />
+    <meta name="twitter:image" content="https://karnexus.com/og-karnexus.jpg" />
 
-    <!-- Theme & Accessibility -->
+    <!-- Theme, Identity & Syndication -->
     <meta name="theme-color" content="#101B2D" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Karnexus Engineering Insights RSS"
+      href="https://karnexus.com/rss.xml"
+    />
 
     <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
+    <script id="knx-route-jsonld" type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
@@ -60,41 +73,7 @@
           "provider": {
             "@id": "https://karnexus.com/#organization"
           },
-          "areaServed": "Worldwide",
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Enterprise ERP, Odoo, Custom Software & Integration Services",
-            "itemListElement": [
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "Enterprise ERP Engineering"
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "Odoo Development & Consulting"
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "Custom Software & Python Backend Development"
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "API & System Integration"
-                }
-              }
-            ]
-          }
+          "areaServed": ["India", "Middle East", "Europe", "North America"]
         }
       ]
     }
@@ -102,6 +81,20 @@
   </head>
   <body class="bg-[#F4F7FA] text-[#101B2D] antialiased selection:bg-[#176B87]/15 selection:text-[#101B2D]">
     <div id="root"></div>
+    <noscript id="knx-crawler-summary">
+      <main style="max-width:840px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#101B2D;">
+        <h1>Karnexus – Engineering Business Systems. Building Connected Enterprises.</h1>
+        <p>Karnexus designs, develops, integrates, and modernizes enterprise ERP platforms, custom applications, Python APIs, Odoo systems, and commercial integration connectors.</p>
+        <nav>
+          <a href="/services">Services</a> |
+          <a href="/solutions">Solutions</a> |
+          <a href="/products">Products</a> |
+          <a href="/work">Work</a> |
+          <a href="/insights">Insights</a> |
+          <a href="/project-enquiry">Project Enquiry</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

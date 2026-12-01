@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { EnquiryForm } from '../components/EnquiryForm';
+import { Breadcrumbs } from '../components/Breadcrumbs';
+import { trackEvent } from '../utils/analytics';
 import { siteConfig } from '../config/site';
 import { ODOO_VERSIONS, SUPPORT_REQUEST_TYPES, SupportRequestTypeId } from '../config/odooModules';
 import { Link, useRouter } from '../context/RouterContext';
@@ -15,11 +17,17 @@ import {
   LifeBuoy,
 } from 'lucide-react';
 
-export const ContactPage: React.FC = () => {
+interface ContactPageProps {
+  mode?: 'contact' | 'project-enquiry';
+}
+
+export const ContactPage: React.FC<ContactPageProps> = ({ mode = 'contact' }) => {
   const { navigate } = useRouter();
   const [quickModule, setQuickModule] = useState<string>('');
   const [quickVersion, setQuickVersion] = useState<string>('18.0');
   const [quickType, setQuickType] = useState<SupportRequestTypeId>('bug');
+
+  const isEnquiryMode = mode === 'project-enquiry';
 
   const handleOpenModuleSupport = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,18 +44,20 @@ export const ContactPage: React.FC = () => {
       {/* Midnight Navy Header */}
       <section className="bg-[#101B2D] text-white border-b border-[#243551] py-14 lg:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs variant="dark" />
           <div className="max-w-3xl space-y-4">
             <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#38B6A5]">
-              Contact &amp; Project Consultation
+              {isEnquiryMode ? 'Project Enquiry & Scoping' : 'Contact & Project Consultation'}
             </div>
 
             <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
-              Discuss a Project
+              {isEnquiryMode ? 'Start a Project Enquiry' : 'Discuss a Project'}
             </h1>
 
             <p className="text-base text-slate-300 leading-relaxed sm:text-lg">
-              Whether you are planning an enterprise ERP build, Odoo implementation or migration,
-              custom software backend, or commercial connector deployment, share your goals below.
+              {isEnquiryMode
+                ? 'Share your project category, operational goals, and timeline below. Every brief is reviewed directly by our software and ERP engineering team.'
+                : 'Whether you are planning an enterprise ERP build, custom web or SaaS platform, API integration, or Odoo connector deployment, share your goals below.'}
             </p>
           </div>
         </div>
@@ -78,6 +88,12 @@ export const ContactPage: React.FC = () => {
                       </span>
                       <a
                         href={`mailto:${siteConfig.contact.email}?subject=Project%20Enquiry%20-%20Karnexus`}
+                        onClick={() =>
+                          trackEvent('contact_email_click', {
+                            source_page: isEnquiryMode ? '/project-enquiry' : '/contact',
+                            destination: 'mailto',
+                          })
+                        }
                         className="text-[#176B87] hover:text-[#101B2D] underline underline-offset-2 font-medium"
                       >
                         {siteConfig.contact.email}
@@ -137,6 +153,12 @@ export const ContactPage: React.FC = () => {
                           href={`https://wa.me/${siteConfig.contact.whatsapp.replace(/[^0-9]/g, '')}`}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() =>
+                            trackEvent('contact_whatsapp_click', {
+                              source_page: isEnquiryMode ? '/project-enquiry' : '/contact',
+                              destination: 'whatsapp',
+                            })
+                          }
                           className="text-[#176B87] hover:text-[#101B2D] underline underline-offset-2"
                         >
                           Message on WhatsApp

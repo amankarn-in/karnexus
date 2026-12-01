@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Send,
   CheckCircle2,
@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import { siteConfig } from '../config/site';
 import { useRouter } from '../context/RouterContext';
+import { getAttribution } from '../utils/attribution';
+import { trackEvent } from '../utils/analytics';
+import { TurnstileWidget, isTurnstileConfigured } from './TurnstileWidget';
 import {
   ODOO_EDITIONS,
   ODOO_HOSTING_ENVIRONMENTS,
@@ -73,7 +76,7 @@ function parseSupportSearchParams(search: string) {
 }
 
 export const OdooModuleSupportForm: React.FC = () => {
-  const { currentSearch } = useRouter();
+  const { currentSearch, currentPath } = useRouter();
   const initialQuery = useMemo(() => parseSupportSearchParams(currentSearch), [currentSearch]);
 
   const [formData, setFormData] = useState<SupportFormState>(() => ({
@@ -109,6 +112,9 @@ export const OdooModuleSupportForm: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'unconfigured' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [submittedTicket, setSubmittedTicket] = useState<SubmittedSupportTicket | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const [turnstileReset, setTurnstileReset] = useState<number>(0);
+  const hasTrackedStartRef = useRef<boolean>(false);
 
   // Sync URL query params if the user navigates with a different deep link
   useEffect(() => {
@@ -163,6 +169,14 @@ export const OdooModuleSupportForm: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+    if (!hasTrackedStartRef.current && name !== 'honeypot') {
+      hasTrackedStartRef.current = true;
+      trackEvent('project_form_start', {
+        form_type: 'odoo_module_support',
+        source_page: currentPath,
+        category: 'Odoo Module Support',
+      });
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (status === 'error') {
       setStatus('idle');
@@ -222,15 +236,22 @@ export const OdooModuleSupportForm: React.FC = () => {
       return;
     }
 
+    if (isTurnstileConfigured() && !turnstileToken) {
+      setStatus('error');
+      setErrorMessage('Please complete the human verification challenge before submitting.');
+      return;
+    }
+
     setStatus('submitting');
     setErrorMessage('');
 
     const ticketId = generateSupportTicketId();
     const requestTypeLabel = activeRequestType.label;
+    const attribution = getAttribution(currentPath);
 
     try {
       const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '';
-      const endpoint = `${apiBase}/api/enquire`;
+      const endpoint = `${apiBase}/api/leads`;
 
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -245,6 +266,11 @@ export const OdooModuleSupportForm: React.FC = () => {
           service: `Odoo Module Support — ${formData.moduleName.trim()} (Odoo ${formData.odooVersion})`,
           description: formData.description.trim(),
           honeypot: formData.honeypot,
+          turnstileToken: turnstileToken || undefined,
+          sourcePage: attribution.sourcePage,
+          landingPage: attribution.landingPage,
+          referrer: attribution.referrer,
+          utm: attribution.utm,
           supportMeta: {
             ticketId,
             moduleName: formData.moduleName.trim(),
@@ -262,6 +288,15 @@ export const OdooModuleSupportForm: React.FC = () => {
       const result = await response.json().catch(() => ({}));
 
       if (response.ok && result.success) {
+        trackEvent('project_form_submit', {
+          form_type: 'odoo_module_support',
+          category: requestTypeLabel,
+          source_page: attribution.sourcePage,
+          utm_source: attribution.utm.source || undefined,
+          utm_campaign: attribution.utm.campaign || undefined,
+          acknowledgement_sent: Boolean(result.acknowledgementSent),
+        });
+
         setSubmittedTicket({
           ...formData,
           ticketId,
@@ -275,14 +310,18 @@ export const OdooModuleSupportForm: React.FC = () => {
           traceback: '',
           honeypot: '',
         }));
+        setTurnstileToken('');
+        hasTrackedStartRef.current = false;
       } else if (response.status === 503 || result.configured === false) {
         setStatus('unconfigured');
+        setTurnstileReset((n) => n + 1);
         setErrorMessage(
           result.error ||
             'Online support dispatch is not currently configured on this server environment. Please send your ticket directly via email.'
         );
       } else {
         setStatus('error');
+        setTurnstileReset((n) => n + 1);
         setErrorMessage(
           result.error || 'Unable to submit your support request right now. Please email us directly.'
         );
@@ -290,6 +329,7 @@ export const OdooModuleSupportForm: React.FC = () => {
     } catch (err: unknown) {
       console.error('Support request failed:', err);
       setStatus('unconfigured');
+      setTurnstileReset((n) => n + 1);
       setErrorMessage(
         'Online submission service is currently unreachable. Please send your module support details directly via email.'
       );
@@ -336,8 +376,8 @@ export const OdooModuleSupportForm: React.FC = () => {
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-              <span className="text-sm font-semibold text-slate-900">Ticket Summary</span>
-              <span className="font-mono text-xs font-semibold text-indigo-700 tabular-nums">
+              <span className="text-sm font-semibold text-[#101B2D]">Ticket Summary</span>
+              <span className="font-mono text-xs font-semibold text-[#176B87] tabular-nums">
                 Ref: {submittedTicket.ticketId}
               </span>
             </div>
@@ -370,8 +410,8 @@ export const OdooModuleSupportForm: React.FC = () => {
             </dl>
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 text-xs text-indigo-950 leading-relaxed">
-            <Clock className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-xl border border-[#176B87]/25 bg-[#176B87]/[0.05] p-4 text-xs text-[#101B2D] leading-relaxed">
+            <Clock className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold">What happens next:</span> Our Odoo engineer will review your module context and reply to{' '}
               <span className="font-medium">{submittedTicket.email}</span> within 1 business day. Reference{' '}
@@ -463,15 +503,15 @@ export const OdooModuleSupportForm: React.FC = () => {
 
           {/* Pre-filled context indicator when arriving from Odoo Store docs */}
           {prefilledContext && (prefilledContext.moduleName || prefilledContext.odooVersion) && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 text-xs text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#176B87]/25 bg-[#176B87]/[0.05] px-4 py-3 text-xs text-slate-700">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-semibold text-indigo-950">Pre-filled from documentation</span>
+                <span className="font-semibold text-[#101B2D]">Pre-filled from documentation</span>
                 {formData.moduleName && (
                   <>
                     <span aria-hidden="true" className="text-slate-400">·</span>
                     <span>
                       Module:{' '}
-                      <strong className="font-mono text-slate-950">{formData.moduleName}</strong>
+                      <strong className="font-mono text-[#101B2D]">{formData.moduleName}</strong>
                     </span>
                   </>
                 )}
@@ -479,7 +519,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                   <>
                     <span aria-hidden="true" className="text-slate-400">·</span>
                     <span className="tabular-nums">
-                      Version: <strong className="text-slate-950">Odoo {formData.odooVersion}</strong>
+                      Version: <strong className="text-[#101B2D]">Odoo {formData.odooVersion}</strong>
                     </span>
                   </>
                 )}
@@ -487,7 +527,7 @@ export const OdooModuleSupportForm: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetPrefill}
-                className="inline-flex items-center gap-1 font-medium text-indigo-700 hover:text-indigo-900 transition whitespace-nowrap"
+                className="inline-flex items-center gap-1 font-medium text-[#176B87] hover:text-[#101B2D] transition whitespace-nowrap"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Clear pre-fill</span>
@@ -514,10 +554,10 @@ export const OdooModuleSupportForm: React.FC = () => {
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => handleRequestTypeChange(option.id)}
-                    className={`flex-1 min-w-fit rounded-lg px-3 py-2 text-xs font-semibold transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
+                    className={`flex-1 min-w-fit rounded-lg px-3 py-2 text-xs font-semibold transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B87] ${
                       isSelected
-                        ? 'bg-white text-slate-950 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-950'
+                        ? 'bg-white text-[#101B2D] shadow-xs'
+                        : 'text-slate-600 hover:text-[#101B2D]'
                     }`}
                   >
                     {option.shortLabel}
@@ -543,7 +583,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                 value={formData.moduleName}
                 onChange={handleChange}
                 placeholder="e.g. knx_sale_approval or Module Display Name"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               />
               {odooStoreModules.length > 0 && (
                 <datalist id="odoo-store-modules-list">
@@ -568,7 +608,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                 aria-required="true"
                 value={formData.odooVersion}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition tabular-nums focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition tabular-nums focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               >
                 <option value="">Select version...</option>
                 {versionOptions.map((version) => (
@@ -591,7 +631,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                 name="odooEdition"
                 value={formData.odooEdition}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               >
                 {ODOO_EDITIONS.map((edition) => (
                   <option key={edition} value={edition}>
@@ -610,7 +650,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                 name="hosting"
                 value={formData.hosting}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               >
                 <option value="">Select environment...</option>
                 {ODOO_HOSTING_ENVIRONMENTS.map((env) => (
@@ -632,7 +672,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                 value={formData.orderRef}
                 onChange={handleChange}
                 placeholder="e.g. SO123456"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               />
             </div>
           </div>
@@ -654,7 +694,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="e.g. Sarah Patel"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               />
             </div>
 
@@ -671,7 +711,7 @@ export const OdooModuleSupportForm: React.FC = () => {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="e.g. sarah@company.com"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               />
             </div>
           </div>
@@ -687,7 +727,7 @@ export const OdooModuleSupportForm: React.FC = () => {
               value={formData.company}
               onChange={handleChange}
               placeholder="e.g. Northstar Distribution Ltd"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
             />
           </div>
 
@@ -705,7 +745,7 @@ export const OdooModuleSupportForm: React.FC = () => {
               value={formData.subjectSummary}
               onChange={handleChange}
               placeholder={activeRequestType.subjectPlaceholder}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
             />
           </div>
 
@@ -722,7 +762,7 @@ export const OdooModuleSupportForm: React.FC = () => {
               value={formData.description}
               onChange={handleChange}
               placeholder={activeRequestType.queryPlaceholder}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
             />
           </div>
 
@@ -731,7 +771,7 @@ export const OdooModuleSupportForm: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowTraceback((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-indigo-700 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#176B87] transition"
               aria-expanded={showTraceback}
             >
               {showTraceback ? (
@@ -755,11 +795,17 @@ export const OdooModuleSupportForm: React.FC = () => {
                   value={formData.traceback}
                   onChange={handleChange}
                   placeholder="Paste Python traceback, QWeb/OWL console error, or relevant odoo.log lines here..."
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                  className="w-full rounded-lg border border-slate-300 bg-[#F4F7FA] px-3.5 py-2.5 font-mono text-xs text-[#101B2D] shadow-xs transition placeholder:text-slate-400 focus:border-[#176B87] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
                 />
               </div>
             )}
           </div>
+
+          <TurnstileWidget
+            onTokenChange={setTurnstileToken}
+            resetSignal={turnstileReset}
+            theme="light"
+          />
 
           {/* Privacy Note */}
           <div className="flex items-start gap-2 text-xs text-slate-500">

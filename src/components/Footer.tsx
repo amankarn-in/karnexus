@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from '../context/RouterContext';
 import { siteConfig } from '../config/site';
+import { openConsentPreferences } from '../utils/consent';
 import { Mail } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -36,11 +37,25 @@ export const Footer: React.FC = () => {
               Engineering Business Systems. Building Connected Enterprises.
             </p>
 
-            <p className="font-mono text-xs text-slate-400 leading-relaxed">
-              ERP Engineering · Custom Software · System Integration · Technology Products
-            </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-slate-400 leading-relaxed">
+              <Link href="/regions/india" className="hover:text-[#38B6A5] transition-colors">
+                India
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/regions/middle-east" className="hover:text-[#38B6A5] transition-colors">
+                Middle East
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/regions/europe" className="hover:text-[#38B6A5] transition-colors">
+                Europe
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/regions/north-america" className="hover:text-[#38B6A5] transition-colors">
+                North America
+              </Link>
+            </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-col gap-1.5">
               <a
                 href={`mailto:${siteConfig.contact.email}`}
                 className="inline-flex items-center gap-2 text-sm text-[#38B6A5] hover:text-white transition-colors"
@@ -48,36 +63,13 @@ export const Footer: React.FC = () => {
                 <Mail className="h-4 w-4 shrink-0" />
                 <span>{siteConfig.contact.email}</span>
               </a>
+              <Link
+                href="/project-enquiry"
+                className="text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+              >
+                Submit a Project Enquiry &rarr;
+              </Link>
             </div>
-          </div>
-
-          {/* Company */}
-          <div className="space-y-3">
-            <h3 className="font-display text-xs font-semibold tracking-wide text-white">
-              Company
-            </h3>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li>
-                <Link href="/about" className="hover:text-white transition-colors">
-                  About Karnexus
-                </Link>
-              </li>
-              <li>
-                <Link href="/about#approach" className="hover:text-white transition-colors">
-                  Our Approach
-                </Link>
-              </li>
-              <li>
-                <Link href="/industries" className="hover:text-white transition-colors">
-                  Industries
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
-                  Contact
-                </Link>
-              </li>
-            </ul>
           </div>
 
           {/* Services */}
@@ -87,28 +79,67 @@ export const Footer: React.FC = () => {
             </h3>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link href="/custom-erp-development" className="hover:text-white transition-colors">
-                  ERP Engineering
+                <Link
+                  href="/services/enterprise-software-development"
+                  className="hover:text-white transition-colors"
+                >
+                  Enterprise &amp; ERP
                 </Link>
               </li>
               <li>
-                <Link href="/odoo-services" className="hover:text-white transition-colors">
-                  Odoo Development
-                </Link>
-              </li>
-              <li>
-                <Link href="/python-development" className="hover:text-white transition-colors">
+                <Link
+                  href="/services/custom-software-development"
+                  className="hover:text-white transition-colors"
+                >
                   Custom Software
                 </Link>
               </li>
               <li>
-                <Link href="/odoo-services#odoo-integrations" className="hover:text-white transition-colors">
-                  API &amp; System Integration
+                <Link
+                  href="/services/backend-api-development"
+                  className="hover:text-white transition-colors"
+                >
+                  Backend &amp; APIs
                 </Link>
               </li>
               <li>
-                <Link href="/custom-erp-development#hybrid-erp-integration" className="hover:text-white transition-colors">
-                  System Modernization
+                <Link
+                  href="/services/system-integration"
+                  className="hover:text-white transition-colors"
+                >
+                  System Integration
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services/cloud-devops"
+                  className="hover:text-white transition-colors"
+                >
+                  Cloud &amp; DevOps
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services/business-process-automation"
+                  className="hover:text-white transition-colors"
+                >
+                  Business Automation
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services/odoo-development"
+                  className="hover:text-white transition-colors"
+                >
+                  Odoo Development
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services/dedicated-development-team"
+                  className="hover:text-white transition-colors"
+                >
+                  Dedicated Teams
                 </Link>
               </li>
             </ul>
@@ -126,32 +157,123 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/products/leadsquared-odoo-connector" className="hover:text-white transition-colors">
+                <Link
+                  href="/products/odoo-connectors"
+                  className="hover:text-white transition-colors"
+                >
+                  Odoo Connectors
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/products/leadsquared-odoo-connector"
+                  className="hover:text-white transition-colors"
+                >
                   LeadSquared – Odoo
                 </Link>
               </li>
               <li>
-                <Link href="/products/kylas-odoo-connector" className="hover:text-white transition-colors">
+                <Link
+                  href="/products/kylas-odoo-connector"
+                  className="hover:text-white transition-colors"
+                >
                   Kylas – Odoo
                 </Link>
               </li>
               <li>
-                <Link href="/products/freshsales-odoo-connector" className="hover:text-white transition-colors">
+                <Link
+                  href="/products/freshsales-odoo-connector"
+                  className="hover:text-white transition-colors"
+                >
                   Freshsales – Odoo
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/products/razorpay-odoo-connector"
+                  className="hover:text-white transition-colors"
+                >
+                  Razorpay – Odoo
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/products/stripe-odoo-connector"
+                  className="hover:text-white transition-colors"
+                >
+                  Stripe – Odoo
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/products/shiprocket-odoo-connector"
+                  className="hover:text-white transition-colors"
+                >
+                  Shiprocket – Odoo
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/odoo-module-support"
+                  className="hover:text-white transition-colors"
+                >
+                  Module Support
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Resources */}
+          {/* Work & Insights */}
           <div className="space-y-3">
             <h3 className="font-display text-xs font-semibold tracking-wide text-white">
-              Resources
+              Work &amp; Insights
             </h3>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link href="/odoo-editions-and-hosting" className="hover:text-white transition-colors">
-                  Editions &amp; Hosting Guide
+                <Link
+                  href="/work/solution-blueprints"
+                  className="hover:text-white transition-colors"
+                >
+                  Solution Blueprints
+                </Link>
+              </li>
+              <li>
+                <Link href="/work/case-studies" className="hover:text-white transition-colors">
+                  Case Studies
+                </Link>
+              </li>
+              <li>
+                <Link href="/insights/articles" className="hover:text-white transition-colors">
+                  Articles
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/insights/technical-guides"
+                  className="hover:text-white transition-colors"
+                >
+                  Technical Guides
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/insights/business-guides"
+                  className="hover:text-white transition-colors"
+                >
+                  Business Guides
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/odoo-editions-and-hosting"
+                  className="hover:text-white transition-colors"
+                >
+                  Odoo Hosting Guide
+                </Link>
+              </li>
+              <li>
+                <Link href="/scope-estimator" className="hover:text-white transition-colors">
+                  Scope Estimator
                 </Link>
               </li>
               <li>
@@ -159,9 +281,41 @@ export const Footer: React.FC = () => {
                   Odoo FAQs
                 </Link>
               </li>
+            </ul>
+          </div>
+
+          {/* Company */}
+          <div className="space-y-3">
+            <h3 className="font-display text-xs font-semibold tracking-wide text-white">
+              Company
+            </h3>
+            <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link href="/odoo-module-support" className="hover:text-white transition-colors">
-                  Product Support
+                <Link href="/about" className="hover:text-white transition-colors">
+                  About Karnexus
+                </Link>
+              </li>
+              <li>
+                <Link href="/about/our-approach" className="hover:text-white transition-colors">
+                  Our Approach
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/about/engineering-principles"
+                  className="hover:text-white transition-colors"
+                >
+                  Engineering Principles
+                </Link>
+              </li>
+              <li>
+                <Link href="/solutions" className="hover:text-white transition-colors">
+                  Solutions &amp; Industries
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Contact
                 </Link>
               </li>
             </ul>
@@ -171,7 +325,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Legal Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#243551] pt-6 text-xs text-slate-400 sm:flex-row">
           <p>&copy; {currentYear} Karnexus. All rights reserved.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>
@@ -179,6 +333,21 @@ export const Footer: React.FC = () => {
             <Link href="/terms-and-conditions" className="hover:text-white transition-colors">
               Terms &amp; Conditions
             </Link>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <button
+              type="button"
+              onClick={openConsentPreferences}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Cookie Preferences
+            </button>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <a
+              href="/rss.xml"
+              className="hover:text-white transition-colors"
+            >
+              RSS Feed
+            </a>
           </div>
         </div>
       </div>

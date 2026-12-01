@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Karnexus Engineering Insights &amp; Architecture Guides</title>
+    <link>https://karnexus.com/insights</link>
+    <description>Practical engineering and ERP architecture guides covering custom ERP systems, Odoo integration best practices, Python APIs, webhooks, and legacy modernization.</description>
+    <language>en-us</language>
+    <atom:link href="https://karnexus.com/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How to Plan and Architect a Custom SaaS Product</title>
+      <link>https://karnexus.com/insights/how-to-plan-a-custom-saas-product</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/how-to-plan-a-custom-saas-product</guid>
+      <category>Business Guide</category>
+      <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
+      <description>A disciplined technical roadmap for founders and product leaders moving from domain validation to a multi-tenant, production-ready SaaS MVP without accumulating fatal tech debt.</description>
+    </item>
+    <item>
+      <title>Odoo Integration Architecture and Upgrade-Safe Best Practices</title>
+      <link>https://karnexus.com/insights/odoo-integration-architecture-best-practices</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/odoo-integration-architecture-best-practices</guid>
+      <category>Technical Guide</category>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+      <description>How to connect Odoo 17 and 18 with CRMs, e-commerce stores, payment gateways, and carriers without blocking Odoo worker threads or breaking future version upgrades.</description>
+    </item>
+    <item>
+      <title>Common Challenges in Third-Party API Integration (and How to Solve Them)</title>
+      <link>https://karnexus.com/insights/common-challenges-third-party-api-integration</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/common-challenges-third-party-api-integration</guid>
+      <category>Technical Guide</category>
+      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Field-tested engineering defenses against rate limits, silent schema drift, partial batch failures, and OAuth token expiry when integrating external SaaS platforms.</description>
+    </item>
+    <item>
+      <title>Planning a Phased Application Modernization Project</title>
+      <link>https://karnexus.com/insights/planning-application-modernization-project</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/planning-application-modernization-project</guid>
+      <category>Business Guide</category>
+      <pubDate>Tue, 10 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Why phased strangler-pattern modernization consistently outperforms risky big-bang rewrites when upgrading aging internal software, legacy ERPs, and databases.</description>
+    </item>
+    <item>
+      <title>How Webhooks Support Resilient Business Integrations</title>
+      <link>https://karnexus.com/insights/how-webhooks-support-business-integrations</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/how-webhooks-support-business-integrations</guid>
+      <category>Technical Guide</category>
+      <pubDate>Fri, 06 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Why event-driven webhooks replace wasteful polling—and the four safeguards required to receive, authenticate, queue, and replay webhook events safely.</description>
+    </item>
+    <item>
+      <title>Designing Reliable REST APIs for Enterprise Systems</title>
+      <link>https://karnexus.com/insights/designing-reliable-rest-apis</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/designing-reliable-rest-apis</guid>
+      <category>Technical Guide</category>
+      <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Production standards for enterprise REST API engineering: contract versioning, idempotency keys, structured errors, cursor pagination, and observability.</description>
+    </item>
+    <item>
+      <title>Django vs. FastAPI for Business Applications &amp; Enterprise APIs</title>
+      <link>https://karnexus.com/insights/django-vs-fastapi-for-business-applications</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/django-vs-fastapi-for-business-applications</guid>
+      <category>Technical Guide</category>
+      <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
+      <description>An objective Python backend comparison helping CTOs and engineering leads choose between Django and FastAPI for internal business platforms, SaaS APIs, and integration gateways.</description>
+    </item>
+    <item>
+      <title>How to Integrate CRM and ERP Systems Without Data Drift</title>
+      <link>https://karnexus.com/insights/how-to-integrate-crm-and-erp-systems</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/how-to-integrate-crm-and-erp-systems</guid>
+      <category>Technical Guide</category>
+      <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+      <description>Architectural rules for bi-directional synchronization between external CRMs and ERP backends—covering external-ID mapping, conflict resolution, and operational visibility.</description>
+    </item>
+    <item>
+      <title>Custom ERP vs. Off-the-Shelf ERP: An Architectural Decision Framework</title>
+      <link>https://karnexus.com/insights/custom-erp-vs-off-the-shelf-erp</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/custom-erp-vs-off-the-shelf-erp</guid>
+      <category>Business Guide</category>
+      <pubDate>Sun, 18 Oct 2026 00:00:00 GMT</pubDate>
+      <description>A practical side-by-side framework for evaluating whether to configure Odoo, build a hybrid extension layer, or engineer a bespoke ERP platform from the ground up.</description>
+    </item>
+    <item>
+      <title>When Should a Business Build a Custom ERP?</title>
+      <link>https://karnexus.com/insights/when-to-build-a-custom-erp</link>
+      <guid isPermaLink="true">https://karnexus.com/insights/when-to-build-a-custom-erp</guid>
+      <category>Business Guide</category>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
+      <description>Five concrete operational signals that indicate when commercial ERP workarounds cost more than engineering a tailored business system around your core workflows.</description>
+    </item>
+  </channel>
+</rss>
