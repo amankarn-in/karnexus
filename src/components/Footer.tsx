@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from '../context/RouterContext';
 import { siteConfig } from '../config/site';
 import { openConsentPreferences } from '../utils/consent';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import { Mail } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -10,7 +11,11 @@ export const Footer: React.FC = () => {
   return (
     <footer className="border-t border-[#243551] bg-[#101B2D] text-slate-300">
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-6">
+        <div
+          className={`grid grid-cols-1 gap-10 md:grid-cols-2 ${
+            PRODUCTS_ENABLED ? 'lg:grid-cols-6' : 'lg:grid-cols-5'
+          }`}
+        >
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
@@ -146,7 +151,8 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Products */}
-          <div className="space-y-3">
+          {PRODUCTS_ENABLED && (
+            <div className="space-y-3">
             <h3 className="font-display text-xs font-semibold tracking-wide text-white">
               Products
             </h3>
@@ -221,7 +227,8 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
             </ul>
-          </div>
+            </div>
+          )}
 
           {/* Work & Insights */}
           <div className="space-y-3">

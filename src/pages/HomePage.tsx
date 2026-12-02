@@ -8,6 +8,7 @@ import {
   TECHNOLOGY_EXPERTISE,
 } from '../config/services';
 import { PRODUCT_CATEGORIES, KARNEXUS_PRODUCTS } from '../config/products';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import { KARNEXUS_INDUSTRIES } from '../config/industries';
 import { SOLUTION_BLUEPRINTS, KARNEXUS_INSIGHTS } from '../config/workAndInsights';
 import { EnterpriseArchitectureVisual } from '../components/EnterpriseArchitectureVisual';
@@ -47,7 +48,9 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#38B6A5]">
-                Global Software Engineering &amp; Technology Products
+                {PRODUCTS_ENABLED
+                  ? 'Global Software Engineering & Technology Products'
+                  : 'Global Software Engineering & Enterprise ERP'}
               </div>
 
               <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] leading-[1.08] text-balance">
@@ -75,10 +78,10 @@ export const HomePage: React.FC = () => {
                 </Link>
 
                 <Link
-                  href="/products"
+                  href={PRODUCTS_ENABLED ? '/products' : '/services'}
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-600/80 bg-[#16243B] px-6 py-3 text-sm font-semibold text-white transition hover:border-slate-400 hover:bg-[#1C2D49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38B6A5] whitespace-nowrap"
                 >
-                  <span>{siteConfig.hero.secondaryCta}</span>
+                  <span>{PRODUCTS_ENABLED ? siteConfig.hero.secondaryCta : 'Explore Services'}</span>
                 </Link>
               </div>
 
@@ -359,7 +362,8 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 7. PRODUCTS — Midnight Navy Technical Showcase */}
-      <section className="bg-[#101B2D] text-white border-b border-[#243551] py-20 lg:py-24">
+      {PRODUCTS_ENABLED && (
+        <section className="bg-[#101B2D] text-white border-b border-[#243551] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl space-y-3">
@@ -466,7 +470,8 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      )}
 
       {/* 8. WHY KARNEXUS — Engineering Principles & Delivery Approach */}
       <section className="bg-white border-b border-slate-200 py-20 lg:py-24">

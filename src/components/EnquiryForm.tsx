@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '../config/site';
 import { PROJECT_ENQUIRY_CATEGORIES } from '../config/services';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import { useRouter } from '../context/RouterContext';
 import { getAttribution } from '../utils/attribution';
 import { trackEvent } from '../utils/analytics';
@@ -68,7 +69,7 @@ const initialFormState: FormState = {
 };
 
 function mapIncomingCategory(categoryParam: string | null, serviceParam: string | null, productParam: string | null): string {
-  if (productParam) return 'Technology Product Enquiry';
+  if (productParam) return PRODUCTS_ENABLED ? 'Technology Product Enquiry' : 'System Integration';
 
   const raw = (categoryParam || serviceParam || '').trim();
   if (!raw) return '';
@@ -677,7 +678,9 @@ export const EnquiryForm: React.FC = () => {
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#101B2D] shadow-xs transition focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               >
                 <option value="">Select a project category...</option>
-                {PROJECT_ENQUIRY_CATEGORIES.map((category) => (
+                {PROJECT_ENQUIRY_CATEGORIES.filter(
+                  (category) => PRODUCTS_ENABLED || category !== 'Technology Product Enquiry'
+                ).map((category) => (
                   <option key={category} value={category}>
                     {category}
                   </option>

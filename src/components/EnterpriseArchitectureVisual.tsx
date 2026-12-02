@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from '../context/RouterContext';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import { ArrowUpRight } from 'lucide-react';
 
 type LayerId = 'erp' | 'crm' | 'payments' | 'logistics' | 'api';
@@ -29,36 +30,36 @@ const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
   },
   {
     id: 'crm',
-    code: 'PROD-01',
+    code: PRODUCTS_ENABLED ? 'PROD-01' : 'INT-01',
     label: 'CRM Integration Layer',
-    division: 'Karnexus Products',
+    division: PRODUCTS_ENABLED ? 'Karnexus Products' : 'Karnexus Engineering',
     summary:
       'Configurable connectors synchronizing leads, contacts, accounts, and deal stages with ERP operations.',
     endpoints: ['LeadSquared ↔ Odoo', 'Kylas ↔ Odoo', 'Freshsales ↔ Odoo'],
-    href: '/products',
-    linkLabel: 'Explore CRM Connectors',
+    href: PRODUCTS_ENABLED ? '/products' : '/services/system-integration',
+    linkLabel: PRODUCTS_ENABLED ? 'Explore CRM Connectors' : 'Explore System Integration',
   },
   {
     id: 'payments',
-    code: 'PROD-02',
+    code: PRODUCTS_ENABLED ? 'PROD-02' : 'INT-02',
     label: 'Payment & Reconciliation',
-    division: 'Karnexus Products',
+    division: PRODUCTS_ENABLED ? 'Karnexus Products' : 'Karnexus Engineering',
     summary:
       'Signed webhook callbacks, checkout payment links, and structured settlement reconciliation.',
     endpoints: ['Razorpay', 'Cashfree', 'PayU'],
-    href: '/products',
-    linkLabel: 'View Payment Roadmap',
+    href: PRODUCTS_ENABLED ? '/products' : '/services/system-integration',
+    linkLabel: PRODUCTS_ENABLED ? 'View Payment Roadmap' : 'Explore Payment Integration',
   },
   {
     id: 'logistics',
-    code: 'PROD-03',
+    code: PRODUCTS_ENABLED ? 'PROD-03' : 'INT-03',
     label: 'Logistics & Fulfillment',
-    division: 'Karnexus Products',
+    division: PRODUCTS_ENABLED ? 'Karnexus Products' : 'Karnexus Engineering',
     summary:
       'Automated shipment dispatch, AWB generation, label attachment, and courier milestone tracking.',
     endpoints: ['Shiprocket', 'Delhivery', 'Proof-of-Delivery APIs'],
-    href: '/products',
-    linkLabel: 'View Logistics Roadmap',
+    href: PRODUCTS_ENABLED ? '/products' : '/services/system-integration',
+    linkLabel: PRODUCTS_ENABLED ? 'View Logistics Roadmap' : 'Explore Logistics Integration',
   },
   {
     id: 'api',

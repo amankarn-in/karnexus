@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from '../context/RouterContext';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { deliveryProcess, whyWorkWithUs } from '../config/site';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import {
   ArrowRight,
   Layers,
@@ -103,9 +104,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ initialSection }) => {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-              Karnexus is a global software engineering company focused on enterprise ERP systems,
-              Odoo development, custom software engineering, system integration, and commercial
-              integration products.
+              {PRODUCTS_ENABLED
+                ? 'Karnexus is a global software engineering company focused on enterprise ERP systems, Odoo development, custom software engineering, system integration, and commercial integration products.'
+                : 'Karnexus is a global software engineering company focused on enterprise ERP systems, Odoo development, custom software engineering, backend APIs, and resilient system integration.'}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2 text-xs font-mono">
@@ -152,20 +153,22 @@ export const AboutPage: React.FC<AboutPageProps> = ({ initialSection }) => {
               Company Structure
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#101B2D]">
-              One Master Brand. Two Complementary Divisions.
+              {PRODUCTS_ENABLED
+                ? 'One Master Brand. Two Complementary Divisions.'
+                : 'Focused Enterprise Software & ERP Engineering.'}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              By combining enterprise systems engineering with commercial product development,
-              lessons from real operational deployments continuously inform the reliability of our
-              products — and product discipline strengthens our custom client engineering.
+              {PRODUCTS_ENABLED
+                ? 'By combining enterprise systems engineering with commercial product development, lessons from real operational deployments continuously inform the reliability of our products — and product discipline strengthens our custom client engineering.'
+                : 'Our engineering teams combine deep enterprise ERP domain knowledge with clean Python, React/TypeScript, and cloud architecture so operational software stays maintainable for years.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-6 ${PRODUCTS_ENABLED ? 'md:grid-cols-2' : ''}`}>
             <div className="rounded-xl border border-slate-200 bg-[#F4F7FA] p-8 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#176B87]">
-                  Division 01
+                  {PRODUCTS_ENABLED ? 'Division 01' : 'Core Practice'}
                 </span>
                 <Layers className="h-5 w-5 text-[#176B87]" />
               </div>
@@ -193,34 +196,36 @@ export const AboutPage: React.FC<AboutPageProps> = ({ initialSection }) => {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-[#243551] bg-[#101B2D] text-white p-8 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs uppercase tracking-wider text-[#38B6A5]">
-                  Division 02
-                </span>
-                <Package className="h-5 w-5 text-[#38B6A5]" />
+            {PRODUCTS_ENABLED && (
+              <div className="rounded-xl border border-[#243551] bg-[#101B2D] text-white p-8 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#38B6A5]">
+                    Division 02
+                  </span>
+                  <Package className="h-5 w-5 text-[#38B6A5]" />
+                </div>
+                <h3 className="font-display text-2xl font-bold text-white">Karnexus Products</h3>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Develops commercial integration connectors and ERP modules that link Odoo with
+                  external CRM platforms, payment gateways, logistics networks, and business
+                  communication tools.
+                </p>
+                <ul className="space-y-2 pt-2 text-xs text-slate-300">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
+                    <span>Initial CRM Suite: LeadSquared, Kylas, and Freshsales for Odoo</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
+                    <span>Planned Roadmap: Payment, Logistics &amp; Communication Connectors</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
+                    <span>Dedicated Module Documentation &amp; Technical Support Portal</span>
+                  </li>
+                </ul>
               </div>
-              <h3 className="font-display text-2xl font-bold text-white">Karnexus Products</h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Develops commercial integration connectors and ERP modules that link Odoo with
-                external CRM platforms, payment gateways, logistics networks, and business
-                communication tools.
-              </p>
-              <ul className="space-y-2 pt-2 text-xs text-slate-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
-                  <span>Initial CRM Suite: LeadSquared, Kylas, and Freshsales for Odoo</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
-                  <span>Planned Roadmap: Payment, Logistics &amp; Communication Connectors</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#38B6A5] shrink-0" />
-                  <span>Dedicated Module Documentation &amp; Technical Support Portal</span>
-                </li>
-              </ul>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -361,10 +366,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ initialSection }) => {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/products"
+              href={PRODUCTS_ENABLED ? '/products' : '/services'}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-[#16243B] px-6 py-3 text-sm font-semibold text-white hover:border-slate-400 transition whitespace-nowrap"
             >
-              <span>Explore Our Products</span>
+              <span>{PRODUCTS_ENABLED ? 'Explore Our Products' : 'Explore Our Services'}</span>
             </Link>
           </div>
         </div>

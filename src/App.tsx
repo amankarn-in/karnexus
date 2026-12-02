@@ -1,9 +1,10 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ConsentBanner } from './components/ConsentBanner';
 import { HomePage } from './pages/HomePage';
+import { isHiddenProductPath, PRODUCTS_REDIRECT_TARGET } from './config/featureFlags';
 
 // Route-level code splitting for Core Web Vitals while keeping HomePage eager for instant LCP
 const ServicesHubPage = React.lazy(() =>
@@ -85,10 +86,20 @@ const RouteLoadingFallback: React.FC = () => (
 );
 
 const AppContent: React.FC = () => {
-  const { currentPath } = useRouter();
+  const { currentPath, navigate } = useRouter();
+
+  useEffect(() => {
+    if (isHiddenProductPath(currentPath)) {
+      navigate(PRODUCTS_REDIRECT_TARGET);
+    }
+  }, [currentPath, navigate]);
 
   const renderCurrentPage = () => {
     const normalizedPath = currentPath.length > 1 ? currentPath.replace(/\/$/, '') : currentPath;
+
+    if (isHiddenProductPath(normalizedPath)) {
+      return <ServicesHubPage />;
+    }
 
     if (normalizedPath === '/products/odoo-connectors') {
       return <ProductsPage key="odoo-connectors" odooConnectorsView />;

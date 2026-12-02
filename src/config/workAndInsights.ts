@@ -5,6 +5,8 @@
  * - All 10 roadmap insights are standalone shareable pages at `/insights/:slug` with Article JSON-LD.
  */
 
+import { PRODUCTS_ENABLED } from './featureFlags';
+
 export type BlueprintDomain = 'erp' | 'integration' | 'automation' | 'backend';
 
 export type TopologyTier = 'channels' | 'orchestration' | 'core' | 'observability';
@@ -150,7 +152,9 @@ export const SOLUTION_BLUEPRINTS: SolutionBlueprint[] = [
       'Preserves clean audit trails of every synced record and API exception',
       'Keeps core Odoo files untouched for straightforward version upgrades',
     ],
-    relatedServicePath: '/products/odoo-connectors',
+    relatedServicePath: PRODUCTS_ENABLED
+      ? '/products/odoo-connectors'
+      : '/services/system-integration',
     defaultActiveNodeId: 'crm-mapper',
     topology: [
       {

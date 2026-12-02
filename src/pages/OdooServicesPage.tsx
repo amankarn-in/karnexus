@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from '../context/RouterContext';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { odooServices } from '../config/site';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import {
   Layers,
   ArrowRight,
@@ -240,10 +241,14 @@ export const OdooServicesPage: React.FC = () => {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/products/odoo-connectors"
+                  href={PRODUCTS_ENABLED ? '/products/odoo-connectors' : '/scope-estimator'}
                   className="inline-flex items-center gap-2 rounded-lg border border-[#2C4162] bg-[#16243B] px-5 py-3 text-sm font-semibold text-slate-100 hover:border-[#38B6A5] hover:text-white transition"
                 >
-                  <span>Explore Karnexus Odoo Connectors</span>
+                  <span>
+                    {PRODUCTS_ENABLED
+                      ? 'Explore Karnexus Odoo Connectors'
+                      : 'Estimate Project Scope'}
+                  </span>
                 </Link>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useRouter } from '../context/RouterContext';
 import { siteConfig } from '../config/site';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import { Menu, X, ChevronDown, ArrowUpRight, Mail } from 'lucide-react';
 
 interface NavSubItem {
@@ -214,12 +215,18 @@ const NAV_GROUPS: NavGroup[] = [
       },
       {
         label: 'Contact Us',
-        description: 'Direct business contact and Odoo module support access',
+        description: PRODUCTS_ENABLED
+          ? 'Direct business contact and Odoo module support access'
+          : 'Direct business contact and project consultation',
         href: '/contact',
       },
     ],
   },
 ];
+
+const VISIBLE_NAV_GROUPS: NavGroup[] = PRODUCTS_ENABLED
+  ? NAV_GROUPS
+  : NAV_GROUPS.filter((group) => group.id !== 'products');
 
 export const Navbar: React.FC = () => {
   const { currentPath } = useRouter();
@@ -335,9 +342,9 @@ export const Navbar: React.FC = () => {
             </span>
           </Link>
 
-          {/* Zone 2: 5 Clean Single-Line Nav Groups */}
+          {/* Zone 2: Clean Single-Line Nav Groups */}
           <nav className="hidden lg:flex items-center gap-7" aria-label="Main Navigation">
-            {NAV_GROUPS.map((group) => {
+            {VISIBLE_NAV_GROUPS.map((group) => {
               const active = isGroupActive(group);
               const isOpen = openDropdown === group.id;
 
@@ -437,7 +444,7 @@ export const Navbar: React.FC = () => {
               className="flex flex-col p-4 space-y-2 max-h-[calc(100vh-72px)] overflow-y-auto"
               aria-label="Mobile Navigation"
             >
-              {NAV_GROUPS.map((group) => {
+              {VISIBLE_NAV_GROUPS.map((group) => {
                 const expanded = mobileExpanded === group.id;
                 return (
                   <div key={group.id} className="border-b border-slate-100 pb-2">

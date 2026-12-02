@@ -7,6 +7,8 @@
  * IMPORTANT: Keep strictly free of DOM/React imports so Cloudflare Worker Edge SEO can import it.
  */
 
+import { PRODUCTS_ENABLED } from './featureFlags';
+
 export interface RegionEcosystemGroup {
   category: string;
   items: string[];
@@ -95,10 +97,13 @@ export const KARNEXUS_REGIONS: RegionSpec[] = [
         href: '/services/enterprise-software-development',
       },
       {
-        title: 'Odoo Implementation, Customization & Connectors',
-        description:
-          'Upgrade-safe Odoo modules paired with LeadSquared, Kylas, and Freshsales connectors built with external-ID deduplication.',
-        href: '/products/odoo-connectors',
+        title: PRODUCTS_ENABLED
+          ? 'Odoo Implementation, Customization & Connectors'
+          : 'Odoo Implementation & Customization',
+        description: PRODUCTS_ENABLED
+          ? 'Upgrade-safe Odoo modules paired with LeadSquared, Kylas, and Freshsales connectors built with external-ID deduplication.'
+          : 'Upgrade-safe Odoo implementations, custom modules, GST workflows, and external CRM/API integrations built with deterministic deduplication.',
+        href: PRODUCTS_ENABLED ? '/products/odoo-connectors' : '/services/odoo-development',
       },
       {
         title: 'E-Commerce, Payment & Courier Integration',

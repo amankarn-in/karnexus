@@ -192,7 +192,7 @@ describe('Cloudflare Worker end-to-end API and Edge SEO tests', () => {
 
     // Known production route
     const prodRes = await worker.fetch(
-      new Request('https://karnexus.com/products/stripe-odoo-connector'),
+      new Request('https://karnexus.com/services/enterprise-software-development'),
       { ASSETS: assets, ENVIRONMENT: 'production' }
     );
     expect(prodRes.status).toBe(200);
@@ -235,5 +235,30 @@ describe('Cloudflare Worker end-to-end API and Edge SEO tests', () => {
     );
     expect(rssRes.status).toBe(200);
     expect(rssRes.headers.get('Cache-Control')).toBe('public, max-age=86400');
+  });
+
+  it('redirects hidden product and module support URLs to /services with temporary HTTP 302', async () => {
+    const assets = createMockAssets();
+    const hiddenPaths = [
+      '/products',
+      '/products/',
+      '/products/odoo-connectors',
+      '/products/stripe-odoo-connector',
+      '/products/unknown-connector',
+      '/odoo-module-support',
+      '/support',
+    ];
+
+    for (const path of hiddenPaths) {
+      const res = await worker.fetch(new Request(`https://karnexus.com${path}`), {
+        ASSETS: assets,
+        ENVIRONMENT: 'production',
+      });
+      expect(res.status, `Expected 302 redirect for ${path}`).toBe(302);
+      expect(res.headers.get('Location')).toBe('https://karnexus.com/services');
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+    }
+
+    expect(assets.fetch).not.toHaveBeenCalled();
   });
 });

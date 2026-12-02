@@ -25,6 +25,11 @@ import {
 } from '../functions/api/_lead-security';
 import { dispatchToCrmAdapter } from '../functions/api/_crm-adapter';
 import { resolveRouteSeo, SITE_ORIGIN } from '../src/config/seo';
+import {
+  isHiddenProductPath,
+  PRODUCTS_ENABLED,
+  PRODUCTS_REDIRECT_TARGET,
+} from '../src/config/featureFlags';
 
 interface HtmlElementLike {
   getAttribute(name: string): string | null;
@@ -249,11 +254,12 @@ function rewriteHtmlForRoute(
     return baseResponse;
   }
 
+  const productsCrawlerLink = PRODUCTS_ENABLED ? ' · <a href="/products">Products</a>' : '';
   const crawlerSummaryHtml = `<div style="max-width:780px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#101B2D"><h1>${escapeHtml(
     seo.title
   )}</h1><p>${escapeHtml(
     seo.description
-  )}</p><nav aria-label="Karnexus Core Navigation"><a href="/services">Services</a> · <a href="/solutions">Solutions</a> · <a href="/products">Products</a> · <a href="/work">Work</a> · <a href="/insights">Insights</a> · <a href="/project-enquiry">Discuss a Project</a></nav></div>`;
+  )}</p><nav aria-label="Karnexus Core Navigation"><a href="/services">Services</a> · <a href="/solutions">Solutions</a>${productsCrawlerLink} · <a href="/work">Work</a> · <a href="/insights">Insights</a> · <a href="/project-enquiry">Discuss a Project</a></nav></div>`;
 
   return new HTMLRewriter()
     .on('title', {
@@ -512,6 +518,26 @@ export default {
           { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
         );
       }
+    }
+
+    // Temporary HTTP 302 redirect while Products & Module Support are hidden behind feature flag
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      isHiddenProductPath(url.pathname)
+    ) {
+      const redirectHeaders = new Headers({
+        Location: new URL(PRODUCTS_REDIRECT_TARGET, url.origin).toString(),
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      });
+      if (url.protocol === 'https:') {
+        redirectHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      }
+      return new Response(null, {
+        status: 302,
+        headers: redirectHeaders,
+      });
     }
 
     if (env.ASSETS) {

@@ -3,6 +3,7 @@ import { EnquiryForm } from '../components/EnquiryForm';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { trackEvent } from '../utils/analytics';
 import { siteConfig } from '../config/site';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import { ODOO_VERSIONS, SUPPORT_REQUEST_TYPES, SupportRequestTypeId } from '../config/odooModules';
 import { Link, useRouter } from '../context/RouterContext';
 import {
@@ -57,7 +58,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ mode = 'contact' }) =>
             <p className="text-base text-slate-300 leading-relaxed sm:text-lg">
               {isEnquiryMode
                 ? 'Share your project category, operational goals, and timeline below. Every brief is reviewed directly by our software and ERP engineering team.'
-                : 'Whether you are planning an enterprise ERP build, custom web or SaaS platform, API integration, or Odoo connector deployment, share your goals below.'}
+                : PRODUCTS_ENABLED
+                  ? 'Whether you are planning an enterprise ERP build, custom web or SaaS platform, API integration, or Odoo connector deployment, share your goals below.'
+                  : 'Whether you are planning an enterprise ERP build, custom web or SaaS platform, API integration, or Odoo implementation, share your goals below.'}
             </p>
           </div>
         </div>
@@ -219,10 +222,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ mode = 'contact' }) =>
       </section>
 
       {/* Bottom Section: Dedicated Odoo Apps Store Module Support */}
-      <section
-        id="odoo-module-support"
-        className="border-t border-slate-200 bg-white py-14 lg:py-16"
-      >
+      {PRODUCTS_ENABLED && (
+        <section
+          id="odoo-module-support"
+          className="border-t border-slate-200 bg-white py-14 lg:py-16"
+        >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center rounded-xl border border-slate-200 bg-[#F4F7FA] p-6 sm:p-8 lg:p-10">
             <div className="lg:col-span-6 space-y-3">
@@ -328,7 +332,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ mode = 'contact' }) =>
             </form>
           </div>
         </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 };

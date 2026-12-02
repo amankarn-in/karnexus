@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from '../context/RouterContext';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import { Home, Mail, Layers, Boxes, Compass, ArrowRight } from 'lucide-react';
 
 export const NotFoundPage: React.FC = () => {
@@ -48,7 +49,9 @@ export const NotFoundPage: React.FC = () => {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {[
                 { href: '/services', label: 'Engineering Services', icon: Layers },
-                { href: '/products', label: 'Odoo Connectors', icon: Boxes },
+                PRODUCTS_ENABLED
+                  ? { href: '/products', label: 'Odoo Connectors', icon: Boxes }
+                  : { href: '/solutions', label: 'Industry Solutions', icon: Boxes },
                 { href: '/scope-estimator', label: 'Scope Estimator', icon: Compass },
               ].map((item) => {
                 const Icon = item.icon;
