@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '../config/site';
 import { PROJECT_ENQUIRY_CATEGORIES } from '../config/services';
-import { PRODUCTS_ENABLED } from '../config/featureFlags';
-import { useRouter } from '../context/RouterContext';
+import { MODULE_SUPPORT_ENABLED, PRODUCTS_ENABLED } from '../config/featureFlags';
+import { Link, useRouter } from '../context/RouterContext';
 import { getAttribution } from '../utils/attribution';
 import { trackEvent } from '../utils/analytics';
 import { TurnstileWidget, isTurnstileConfigured } from './TurnstileWidget';
@@ -17,7 +17,7 @@ import {
   loadTcoBrief,
   StoredTcoBrief,
 } from '../config/erpTcoCalculator';
-import { Send, CheckCircle2, AlertCircle, Mail, Clock, ShieldCheck, ArrowRight, Compass, Calculator, X } from 'lucide-react';
+import { Send, CheckCircle2, AlertCircle, Mail, Clock, ShieldCheck, ArrowRight, Compass, Calculator, LifeBuoy, X } from 'lucide-react';
 
 interface FormState {
   name: string;
@@ -69,7 +69,13 @@ const initialFormState: FormState = {
 };
 
 function mapIncomingCategory(categoryParam: string | null, serviceParam: string | null, productParam: string | null): string {
-  if (productParam) return PRODUCTS_ENABLED ? 'Technology Product Enquiry' : 'System Integration';
+  if (productParam) {
+    return PRODUCTS_ENABLED
+      ? 'Technology Product Enquiry'
+      : MODULE_SUPPORT_ENABLED
+        ? 'Odoo Store Module Support / Enquiry'
+        : 'System Integration';
+  }
 
   const raw = (categoryParam || serviceParam || '').trim();
   if (!raw) return '';
@@ -80,6 +86,9 @@ function mapIncomingCategory(categoryParam: string | null, serviceParam: string 
   if (exact) return exact;
 
   const lower = raw.toLowerCase();
+  if (MODULE_SUPPORT_ENABLED && (lower.includes('module') || lower.includes('support'))) {
+    return 'Odoo Store Module Support / Enquiry';
+  }
   if (lower.includes('erp')) return 'Enterprise Software / ERP';
   if (lower.includes('odoo')) return 'Odoo Development';
   if (lower.includes('saas') || lower.includes('web')) return 'Web Application / SaaS';
@@ -678,9 +687,13 @@ export const EnquiryForm: React.FC = () => {
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#101B2D] shadow-xs transition focus:border-[#176B87] focus:outline-none focus:ring-2 focus:ring-[#176B87]/20"
               >
                 <option value="">Select a project category...</option>
-                {PROJECT_ENQUIRY_CATEGORIES.filter(
-                  (category) => PRODUCTS_ENABLED || category !== 'Technology Product Enquiry'
-                ).map((category) => (
+                {PROJECT_ENQUIRY_CATEGORIES.filter((category) => {
+                  if (!PRODUCTS_ENABLED && category === 'Technology Product Enquiry') return false;
+                  if (!MODULE_SUPPORT_ENABLED && category === 'Odoo Store Module Support / Enquiry') {
+                    return false;
+                  }
+                  return true;
+                }).map((category) => (
                   <option key={category} value={category}>
                     {category}
                   </option>
@@ -707,6 +720,27 @@ export const EnquiryForm: React.FC = () => {
               />
             </div>
           </div>
+
+          {MODULE_SUPPORT_ENABLED &&
+            formData.service === 'Odoo Store Module Support / Enquiry' && (
+              <div className="rounded-xl border border-[#176B87]/30 bg-[#176B87]/[0.05] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#101B2D]">
+                <div className="flex items-start gap-2.5">
+                  <LifeBuoy className="h-4 w-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-slate-700 leading-relaxed">
+                    <strong className="text-[#101B2D]">Reporting a module issue or traceback?</strong>{' '}
+                    You can submit your enquiry right here, or use our dedicated Odoo Module Support
+                    form for Odoo version, order reference, and traceback fields.
+                  </p>
+                </div>
+                <Link
+                  href="/odoo-module-support"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#101B2D] px-3.5 py-2 font-semibold text-white hover:bg-[#176B87] transition whitespace-nowrap shrink-0 self-start sm:self-auto"
+                >
+                  <span>Odoo Module Support</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>

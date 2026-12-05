@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from '../context/RouterContext';
 import { siteConfig } from '../config/site';
 import { openConsentPreferences } from '../utils/consent';
-import { PRODUCTS_ENABLED } from '../config/featureFlags';
+import { MODULE_SUPPORT_ENABLED, PRODUCTS_ENABLED } from '../config/featureFlags';
 import { Mail } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -325,6 +325,13 @@ export const Footer: React.FC = () => {
                   Contact
                 </Link>
               </li>
+              {!PRODUCTS_ENABLED && MODULE_SUPPORT_ENABLED && (
+                <li>
+                  <Link href="/odoo-module-support" className="hover:text-white transition-colors">
+                    Odoo Module Support
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
         </div>

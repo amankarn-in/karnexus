@@ -8,6 +8,7 @@
 
 import { getServiceBySlug, KARNEXUS_SERVICES } from './services';
 import { getProductBySlug, KARNEXUS_PRODUCTS } from './products';
+import { PRODUCTS_ENABLED } from './featureFlags';
 import { getInsightBySlug, KARNEXUS_INSIGHTS } from './workAndInsights';
 import { getIndustryBySlug } from './industries';
 import { getRegionBySlug } from './regions';
@@ -713,11 +714,16 @@ export function resolveRouteSeo(rawPathname: string): RouteSeoMetadata {
   }
 
   if (path === '/odoo-module-support' || path === '/support') {
-    const breadcrumbs: BreadcrumbItem[] = [
-      { label: 'Home', href: '/' },
-      { label: 'Products', href: '/products' },
-      { label: 'Odoo Module Support', href: '/odoo-module-support' },
-    ];
+    const breadcrumbs: BreadcrumbItem[] = PRODUCTS_ENABLED
+      ? [
+          { label: 'Home', href: '/' },
+          { label: 'Products', href: '/products' },
+          { label: 'Odoo Module Support', href: '/odoo-module-support' },
+        ]
+      : [
+          { label: 'Home', href: '/' },
+          { label: 'Odoo Module Support', href: '/odoo-module-support' },
+        ];
     return {
       isKnownRoute: true,
       title: 'Odoo Module Support & Enhancement Portal | Karnexus',

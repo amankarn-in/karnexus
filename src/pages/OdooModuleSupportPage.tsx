@@ -3,6 +3,7 @@ import { Link } from '../context/RouterContext';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { OdooModuleSupportForm } from '../components/OdooModuleSupportForm';
 import { siteConfig } from '../config/site';
+import { PRODUCTS_ENABLED } from '../config/featureFlags';
 import {
   Mail,
   Clock,
@@ -21,7 +22,7 @@ export const OdooModuleSupportPage: React.FC = () => {
           <Breadcrumbs variant="dark" />
           <div className="max-w-3xl space-y-4">
             <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#38B6A5]">
-              <span>Karnexus Products</span>
+              <span>{PRODUCTS_ENABLED ? 'Karnexus Products' : 'Karnexus Odoo Apps'}</span>
               <span aria-hidden="true" className="text-slate-600">·</span>
               <span className="text-slate-300">Odoo Apps Store &amp; Connector Support</span>
             </div>
@@ -142,7 +143,7 @@ export const OdooModuleSupportPage: React.FC = () => {
 
                 <div className="flex flex-col gap-2.5 text-xs">
                   <Link
-                    href="/contact"
+                    href="/project-enquiry"
                     className="inline-flex items-center justify-between rounded-lg border border-slate-200 bg-[#F4F7FA] px-3.5 py-2.5 font-semibold text-[#101B2D] hover:border-[#176B87] hover:bg-white transition"
                   >
                     <span className="inline-flex items-center gap-2">

@@ -5,7 +5,11 @@ import { resolveRouteSeo, SITE_ORIGIN, OG_IMAGE_URL } from '../src/config/seo';
 import { KARNEXUS_REGIONS } from '../src/config/regions';
 import { KARNEXUS_INDUSTRIES } from '../src/config/industries';
 import { KARNEXUS_INSIGHTS } from '../src/config/workAndInsights';
-import { PRODUCTS_ENABLED, isProductOrSupportPath } from '../src/config/featureFlags';
+import {
+  MODULE_SUPPORT_ENABLED,
+  PRODUCTS_ENABLED,
+  isProductPath,
+} from '../src/config/featureFlags';
 
 function extractSitemapPaths(): string[] {
   const sitemapPath = resolve(process.cwd(), 'public/sitemap.xml');
@@ -22,8 +26,10 @@ function extractSitemapPaths(): string[] {
 describe('Sitemap completeness and Edge/SPA SEO metadata integrity', () => {
   const sitemapPaths = extractSitemapPaths();
 
-  it('contains all expected canonical routes with zero duplicates and respects PRODUCTS_ENABLED', () => {
-    expect(sitemapPaths.length).toBeGreaterThanOrEqual(PRODUCTS_ENABLED ? 68 : 59);
+  it('contains all expected canonical routes with zero duplicates and respects feature flags', () => {
+    const expectedMinCount =
+      (PRODUCTS_ENABLED ? 67 : 59) + (MODULE_SUPPORT_ENABLED ? 1 : 0);
+    expect(sitemapPaths.length).toBeGreaterThanOrEqual(expectedMinCount);
     const uniquePaths = new Set(sitemapPaths);
     expect(uniquePaths.size).toBe(sitemapPaths.length);
 
@@ -33,12 +39,14 @@ describe('Sitemap completeness and Edge/SPA SEO metadata integrity', () => {
     expect(uniquePaths.has('/services/dedicated-development-team')).toBe(true);
     expect(uniquePaths.has('/project-enquiry')).toBe(true);
 
+    expect(uniquePaths.has('/odoo-module-support')).toBe(MODULE_SUPPORT_ENABLED);
+
     if (PRODUCTS_ENABLED) {
       expect(uniquePaths.has('/products/razorpay-odoo-connector')).toBe(true);
       expect(uniquePaths.has('/products/stripe-odoo-connector')).toBe(true);
       expect(uniquePaths.has('/products/shiprocket-odoo-connector')).toBe(true);
     } else {
-      const leakedProductPaths = sitemapPaths.filter((path) => isProductOrSupportPath(path));
+      const leakedProductPaths = sitemapPaths.filter((path) => isProductPath(path));
       expect(leakedProductPaths).toEqual([]);
     }
 

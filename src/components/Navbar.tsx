@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useRouter } from '../context/RouterContext';
 import { siteConfig } from '../config/site';
-import { PRODUCTS_ENABLED } from '../config/featureFlags';
+import { MODULE_SUPPORT_ENABLED, PRODUCTS_ENABLED } from '../config/featureFlags';
 import { Menu, X, ChevronDown, ArrowUpRight, Mail } from 'lucide-react';
 
 interface NavSubItem {
@@ -215,11 +215,20 @@ const NAV_GROUPS: NavGroup[] = [
       },
       {
         label: 'Contact Us',
-        description: PRODUCTS_ENABLED
+        description: MODULE_SUPPORT_ENABLED
           ? 'Direct business contact and Odoo module support access'
           : 'Direct business contact and project consultation',
         href: '/contact',
       },
+      ...(!PRODUCTS_ENABLED && MODULE_SUPPORT_ENABLED
+        ? [
+            {
+              label: 'Odoo Module Support',
+              description: 'Report an issue, attach a traceback, or enquire about an Odoo Store module',
+              href: '/odoo-module-support',
+            },
+          ]
+        : []),
     ],
   },
 ];
@@ -296,7 +305,9 @@ export const Navbar: React.FC = () => {
       return (
         currentPath.startsWith('/about') ||
         currentPath.startsWith('/regions') ||
-        currentPath === '/contact'
+        currentPath === '/contact' ||
+        (!PRODUCTS_ENABLED &&
+          (currentPath === '/odoo-module-support' || currentPath === '/support'))
       );
     }
     return false;

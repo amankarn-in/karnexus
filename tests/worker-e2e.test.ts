@@ -237,19 +237,17 @@ describe('Cloudflare Worker end-to-end API and Edge SEO tests', () => {
     expect(rssRes.headers.get('Cache-Control')).toBe('public, max-age=86400');
   });
 
-  it('redirects hidden product and module support URLs to /services with temporary HTTP 302', async () => {
+  it('redirects hidden /products* URLs to /services with HTTP 302 while keeping /odoo-module-support live', async () => {
     const assets = createMockAssets();
-    const hiddenPaths = [
+    const hiddenProductPaths = [
       '/products',
       '/products/',
       '/products/odoo-connectors',
       '/products/stripe-odoo-connector',
       '/products/unknown-connector',
-      '/odoo-module-support',
-      '/support',
     ];
 
-    for (const path of hiddenPaths) {
+    for (const path of hiddenProductPaths) {
       const res = await worker.fetch(new Request(`https://karnexus.com${path}`), {
         ASSETS: assets,
         ENVIRONMENT: 'production',
@@ -260,5 +258,22 @@ describe('Cloudflare Worker end-to-end API and Edge SEO tests', () => {
     }
 
     expect(assets.fetch).not.toHaveBeenCalled();
+
+    const supportUrls = [
+      'https://karnexus.com/odoo-module-support?module=YOUR_MODULE_NAME&version=18.0',
+      'https://karnexus.com/odoo-module-support',
+      'https://karnexus.com/support',
+    ];
+
+    for (const targetUrl of supportUrls) {
+      const res = await worker.fetch(new Request(targetUrl), {
+        ASSETS: assets,
+        ENVIRONMENT: 'production',
+      });
+      expect(res.status, `Expected 200 OK for ${targetUrl}`).toBe(200);
+      expect(res.headers.get('X-Robots-Tag')).toBeNull();
+    }
+
+    expect(assets.fetch).toHaveBeenCalledTimes(supportUrls.length);
   });
 });

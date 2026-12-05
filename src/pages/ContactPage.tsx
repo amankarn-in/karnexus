@@ -3,7 +3,7 @@ import { EnquiryForm } from '../components/EnquiryForm';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { trackEvent } from '../utils/analytics';
 import { siteConfig } from '../config/site';
-import { PRODUCTS_ENABLED } from '../config/featureFlags';
+import { MODULE_SUPPORT_ENABLED, PRODUCTS_ENABLED } from '../config/featureFlags';
 import { ODOO_VERSIONS, SUPPORT_REQUEST_TYPES, SupportRequestTypeId } from '../config/odooModules';
 import { Link, useRouter } from '../context/RouterContext';
 import {
@@ -62,6 +62,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({ mode = 'contact' }) =>
                   ? 'Whether you are planning an enterprise ERP build, custom web or SaaS platform, API integration, or Odoo connector deployment, share your goals below.'
                   : 'Whether you are planning an enterprise ERP build, custom web or SaaS platform, API integration, or Odoo implementation, share your goals below.'}
             </p>
+
+            {MODULE_SUPPORT_ENABLED && (
+              <div className="pt-2">
+                <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-[#243551] bg-[#16243B]/90 px-4 py-2.5 text-xs sm:text-sm text-slate-200">
+                  <LifeBuoy className="h-4 w-4 text-[#38B6A5] shrink-0" aria-hidden="true" />
+                  <span>Facing an issue or enquiry on a live Odoo Apps Store module?</span>
+                  <Link
+                    href="/odoo-module-support"
+                    className="inline-flex items-center gap-1 font-semibold text-[#38B6A5] hover:text-white transition whitespace-nowrap"
+                  >
+                    <span>Open Odoo Module Support</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -222,7 +238,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ mode = 'contact' }) =>
       </section>
 
       {/* Bottom Section: Dedicated Odoo Apps Store Module Support */}
-      {PRODUCTS_ENABLED && (
+      {MODULE_SUPPORT_ENABLED && (
         <section
           id="odoo-module-support"
           className="border-t border-slate-200 bg-white py-14 lg:py-16"
@@ -232,7 +248,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ mode = 'contact' }) =>
             <div className="lg:col-span-6 space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#176B87]">
                 <LifeBuoy className="h-4 w-4 shrink-0" />
-                <span>Karnexus Products</span>
+                <span>{PRODUCTS_ENABLED ? 'Karnexus Products' : 'Odoo Apps Store'}</span>
                 <span aria-hidden="true" className="text-slate-400">·</span>
                 <span className="text-slate-600">Odoo Module Support Portal</span>
               </div>

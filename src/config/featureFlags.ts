@@ -4,21 +4,21 @@
  * Edge-safe, zero-dependency feature flags shared across the React SPA,
  * SEO utilities, and Cloudflare Worker runtime.
  *
- * Flipping `PRODUCTS_ENABLED` to `true` (or replacing it with a dynamic
- * backend/CMS flag in the future) restores the full Products catalog,
- * Odoo connector pages, and Odoo Module Support portal without rewriting
- * any page or component code.
+ * - `PRODUCTS_ENABLED`: controls the commercial Products catalog & connector pages
+ *   (`/products`, `/products/*`). Flip to `true` (or wire to a dynamic source later)
+ *   to restore the full product catalog without rewriting page code.
+ * - `MODULE_SUPPORT_ENABLED`: controls the Odoo Apps Store Module Support portal
+ *   (`/odoo-module-support`, `/support`) and module support entry points on
+ *   `/project-enquiry` and `/contact`.
  */
 
 export const PRODUCTS_ENABLED = false;
 
+export const MODULE_SUPPORT_ENABLED = true;
+
 export const PRODUCTS_REDIRECT_TARGET = '/services';
 
-const HIDDEN_PRODUCT_EXACT_PATHS = new Set<string>([
-  '/products',
-  '/odoo-module-support',
-  '/support',
-]);
+const MODULE_SUPPORT_PATHS = new Set<string>(['/odoo-module-support', '/support']);
 
 function normalizeFlagPath(pathname: string): string {
   const withoutQuery = pathname.split('?')[0].split('#')[0];
@@ -29,21 +29,38 @@ function normalizeFlagPath(pathname: string): string {
 }
 
 /**
- * Returns true if the pathname belongs to the Products catalog or
- * Odoo Module Support routes.
+ * Returns true if the pathname belongs to the Products catalog (`/products` or `/products/*`).
  */
-export function isProductOrSupportPath(pathname: string): boolean {
+export function isProductPath(pathname: string): boolean {
   const normalized = normalizeFlagPath(pathname);
-  if (HIDDEN_PRODUCT_EXACT_PATHS.has(normalized)) {
-    return true;
-  }
-  return normalized.startsWith('/products/');
+  return normalized === '/products' || normalized.startsWith('/products/');
 }
 
 /**
- * Returns true when Products & Module Support are currently hidden
- * and the requested path should redirect to `PRODUCTS_REDIRECT_TARGET`.
+ * Returns true if the pathname belongs to the Odoo Module Support portal.
+ */
+export function isModuleSupportPath(pathname: string): boolean {
+  return MODULE_SUPPORT_PATHS.has(normalizeFlagPath(pathname));
+}
+
+/**
+ * Returns true if the pathname belongs to either the Products catalog or
+ * Odoo Module Support routes.
+ */
+export function isProductOrSupportPath(pathname: string): boolean {
+  return isProductPath(pathname) || isModuleSupportPath(pathname);
+}
+
+/**
+ * Returns true when the requested path is currently hidden behind a feature flag
+ * and should redirect to `PRODUCTS_REDIRECT_TARGET`.
  */
 export function isHiddenProductPath(pathname: string): boolean {
-  return !PRODUCTS_ENABLED && isProductOrSupportPath(pathname);
+  if (!PRODUCTS_ENABLED && isProductPath(pathname)) {
+    return true;
+  }
+  if (!MODULE_SUPPORT_ENABLED && isModuleSupportPath(pathname)) {
+    return true;
+  }
+  return false;
 }

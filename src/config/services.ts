@@ -46,6 +46,7 @@ export const PROJECT_ENQUIRY_CATEGORIES = [
   'Cloud / DevOps',
   'Business Automation',
   'Odoo Development',
+  'Odoo Store Module Support / Enquiry',
   'Dedicated Development Team',
   'Technology Product Enquiry',
   'Other',
